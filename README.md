@@ -10,8 +10,12 @@ Both run on **NetGL**: a guest renderer's WebGL calls are recorded, sent
 over a transport, and replayed into the host's own context, where the host
 decides which pixels they may touch.
 
-> **Status: early prototype.** [celestiary](https://celestiary.github.io/)
-> uses NetGL in production for Cesium's Earth, Moon and Mars. The APIs and
+> **Status: early prototype.** [celestiary](https://celestiary.org/)
+> uses NetGL in production for Cesium's Earth, Moon and Mars, drawn from
+> guest pages on another site in cross-origin iframes: Cesium's terrain,
+> imagery and 3D tiles, its night lights and sea ice, and a three.js New
+> York nested inside it, composed into celestiary's three.js scene
+> ([live](https://celestiary.org/#earth)). The APIs and
 > wire format will change before 1.0, and only trusted guests are safe.
 > We're looking for testers, RFCs and adopters: see
 > [Get involved](#get-involved).
@@ -54,6 +58,7 @@ Live demos (GitHub Pages; WebGL2 required):
 | [NetGL + celestiary](https://pablo-mayrgundter.github.io/portal/netgl-celestiary/) | a real app, the [celestiary](https://github.com/celestiary/web) solar system, through a door |
 | [NetGL + Cesium, door](https://pablo-mayrgundter.github.io/portal/netgl-cesium/) | an unmodified Cesium globe through a door, with real parallax |
 | [NetGL + Cesium, in place](https://pablo-mayrgundter.github.io/portal/netgl-cesium/?mode=earth) | Cesium's globe in place of a three.js Earth: the moon occludes it and is occluded by it |
+| [celestiary](https://celestiary.org/#earth) | a production host: celestiary's Earth, Moon and Mars drawn by Cesium in cross-origin guest pages, late frames corrected to the camera |
 | [NetGL + deck.gl](https://pablo-mayrgundter.github.io/portal/netgl-deck/) | a three.js guest from another origin drawn over a deck.gl globe, in deck's clip space |
 | [Docs](https://pablo-mayrgundter.github.io/portal/) | the site's root: Portal and NetGL in one picture, then the RFC responses, one page per RFC, and how NetGL got here |
 

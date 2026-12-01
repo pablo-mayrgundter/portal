@@ -38,12 +38,12 @@ build and why; the open questions are where the argument is.
 | | RFC 0001 | RFC 0002 | RFC 0003 |
 |---|---|---|---|
 | Integration | netmap (deck.gl globe) hosting celestiary's orbits | celestiary (three.js) hosting Cesium hosting Slop New York (three.js) | celestiary hosting Cesium from a guest page on another site |
-| Binding | cross-origin iframe, asynchronous, wire 2 | same page, synchronous, two links deep | cross-site iframe, lockstep (wait up to 100 ms, then re-run the last frame) |
+| Binding | cross-origin iframe, asynchronous, wire 2 | same page, synchronous, two links deep | cross-site iframe, lockstep (wait 30 ms for a frame it can correct, else compose the last one corrected); celestiary's default since its #391 |
 | Composition | overlay: no stencil, the host's clip space, tests the host's depth | overlay inside the host's pass (`phase: 'opaque'`), writes the host's log depth, one draw per frustum | in place: a stencilled ellipsoid, depth saved and restored |
 | Host adapter | luma.gl: restore (`pushState` / `popState`) | Cesium (fork): invalidate (`Context.resetState()`) | three.js: invalidate (`resetState()`) |
 | What it stresses | the control plane, time, anchors, trust, the wire's cost | nesting, GPU and memory cost, light and colour, terrain, frames on the Earth | frames that arrive late, re-runs, reprojection of a guest with its own targets |
 | Where it lives | [`0001-globe-orbit-layers.md`](../0001-globe-orbit-layers.md), discussion in [#39](https://github.com/pablo-mayrgundter/portal/issues/39) | [#38](https://github.com/pablo-mayrgundter/portal/issues/38) | [#49](https://github.com/pablo-mayrgundter/portal/issues/49) |
-| Built | portal-netgl 0.5.0 to 0.6.8; celestiary/web #296, #304; netmap #7, #8 | celestiary/web #287, slop-newyork #1, the Cesium fork's external renderers; the library pieces not yet | celestiary/web #309, #310, #317; portal-netgl 0.6.9 (deferred deletes), 0.6.10 (named targets); the fork patch not yet |
+| Built | portal-netgl 0.5.0 to 0.6.8; celestiary/web #296, #304; netmap #7, #8 | celestiary/web #287, slop-newyork #1, the Cesium fork's external renderers; the library pieces not yet | celestiary/web #309, #310, #317, #335, #352, #386–#391; portal-netgl 0.6.9 (deferred deletes), 0.6.10 (named targets); the fork patch |
 | Open questions | 22 in the doc, 7 more findings in #39 | 18 | 8 |
 
 ## What they have in common

@@ -464,6 +464,24 @@ adding a layer.
 - **Preload on intent.** Wire `preload()` to whatever signals the user
   is heading there: targeting a body, or a moon of it.
 
+**A guest on another page**
+
+- **Finish a held frame at the pose it started with.** A frame that
+  waits for the guest's finishes in a later task, and input handlers
+  that move the camera (a drag's `pointermove`) can run in between.
+  Record the pose when you hold the frame, draw the rest of it at that
+  pose, and restore the live one after (celestiary/web #388).
+- **Decode a late frame with its own view's numbers.** Anything the
+  guest encodes per view (a scale on distances in alpha) goes with the
+  `viewId` the frame-end names, not the view you posted last
+  (celestiary/web #352).
+- **Keep the same page as the fallback.** Fall back when the guest page
+  errors or doesn't answer in time (celestiary waits 45 s), and keep a
+  switch for tools that read the guest's widget directly.
+- **Version what you send the guest.** A preview host can load another
+  commit's guest page; have the guest report the protocol it speaks and
+  ignore fields it doesn't know.
+
 **Data services and UI**
 
 - **Access tokens:** restrict them by Referer or URL on the provider, and

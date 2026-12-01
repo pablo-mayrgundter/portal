@@ -1104,15 +1104,20 @@ Most of the work was not the transport. It was agreeing, between two
 renderers that each think they own the frame, on depth, alpha, colour,
 camera and time. The lessons generalise to any in-place guest.
 [`docs/portal-layers.md`](../../docs/portal-layers.md) designs a shim
-library around them.
+library around them. Since celestiary/web #391 (2026-12-01) the layers
+run by default from guest pages on another site;
+[from a guest page on another site](#from-a-guest-page-on-another-site),
+below, has what that took.
 
 ### What held up
 
-- **Same page beats an iframe for in-place composition.**
+- **Same page is the simplest in-place composition.**
   `link.frame(() => widget.render())` renders the guest synchronously,
   inside the host's frame, from the host's camera. There's zero lag, so
-  the guest never slides against its stencil. The iframe path's
-  pose-ahead flow control is only needed across a thread boundary.
+  the guest never slides against its stencil. It stopped being
+  celestiary's default once a guest page on another site, with late
+  frames corrected, measured faster where Cesium works hardest (below).
+  It stays as the fallback, and for tools that read the widget.
 - **The stencil decides visibility; depth doesn't have to agree.**
   Cesium uses log depth over several frusta, and celestiary uses one
   24-bit frustum spanning a galaxy. The host draws a body-shaped shell
@@ -1209,6 +1214,71 @@ library around them.
   guest's frame for a second, fading out, and fades its atmosphere pass
   against the guest's sky. A hard swap was visible even with matched
   textures.
+
+### From a guest page on another site
+
+Celestiary/web #309 to #391 moved each body's Cesium into a page of its
+own, on pablo-mayrgundter.github.io/cesium-portal: a cross-site iframe,
+so a process of its own, linked over wire 2. The host posts the view,
+renders its own scene, then waits for the guest's frame (30 ms when a
+late frame can be corrected, 100 ms when not) and composes the newest it
+has. RFC 0003 ([response](../../docs/rfcs/responses/0003-late-frames.md))
+asked for what the library needed; 0.6.8 to 0.6.10 built it.
+
+- **Off the host's thread wins where the guest works hardest.** The
+  maintainer's M2 (`?perf=1`, #391):
+
+  | | 5,700 km over Australia | 377 m over Australia, terrain streaming |
+  |---|---|---|
+  | same page | 58.8 fps | 28.4 fps; Cesium on the host's thread 22.8 ms |
+  | guest page | 57.8 fps | 36.6 fps; Cesium on the host's thread 1.8 ms |
+
+  The frame waits 13 ms for the guest's at the heavy view, less than the
+  work it moves off. The 5th percentile is worse (15.1 against 21.2
+  fps): a frame the guest misses waits.
+- **Keep the same-page path as a fallback.** A body falls back to Cesium
+  on the host's page, from the next frame, if its guest page fails or
+  doesn't answer `netgl:ready` within 45 s (the guest loads Cesium as the
+  page would). Tools that read the guest's widget directly (celestiary's
+  parity check, its card renders) ask for the same page (`?cesium=page`).
+- **Several frames in one drain stack up.** A drain replays every frame
+  sent since the last one. When the guest is late, the late frame and the
+  next land together. With `depth-only` clears and a
+  `premultiplied-over` screen policy the second frame lay over the
+  first, doubling the ground's light and its alpha (which carried
+  distances): a frame about 25% too bright after each late one, a flash
+  every fifth frame on SwiftShader (#386). The host now clears the part's
+  target of colour in `beforeFrame` before a second frame of the same
+  part, saving and restoring the replay's GL state. A same-page guest
+  drains one frame at a time and never shows it. See open problems.
+- **A held frame must finish at the pose it started with.** The frame
+  that waits for the guest finishes in a later task (the guest's message,
+  or the next animation frame). A drag moves the camera in its
+  `pointermove` handler, which can run in between, so the passes after
+  the composite (clouds, the late frame's correction, the atmosphere,
+  labels) drew for the new pose over a scene and guest frame at the old
+  one: the ground slid 27 km against the clouds (#388). The host records
+  the pose when it holds a frame, puts it back for the rest of that
+  frame, and restores the live pose after.
+- **A late frame decodes by its own view.** Values a guest encodes with a
+  per-view scale (celestiary's Cesium writes distances into alpha, scaled
+  with the camera's height) must be decoded with the scale of the view
+  the frame drew, not the last view posted. The host keeps each posted
+  view by its `viewId`, and the frame-end names the one drawn (#352).
+- **Measure the round trip in parts** before optimising it (#389). The
+  guest's frame splits into its render, recording included (each call is
+  encoded as the guest makes it), and its `postMessage` (a synchronous
+  structured clone). The way back includes time the guest's message
+  spent waiting for the host's own task to end, which isn't the
+  transfer's. On the M2 the round trip was 14.3 ms: 1.1 there, 9.9 the
+  guest's frame, 3.3 back. `?cesiumWait=0` composes the latest frame,
+  corrected, without ever waiting: RFC 0003's Q7, now measurable.
+- **Send what the guest needs to fetch, not the data.** For Earth's sea
+  ice the view carries the day the host's own map shows and its on/off
+  switch, and the guest page fetches that day's tiles itself (#390): the
+  same picture on both sides, a few bytes a view instead of 820 KB. Each
+  new field bumps the guest page's protocol version (6 here), and an
+  older guest ignores what it doesn't know.
 
 ### Testing
 
@@ -1515,10 +1585,20 @@ unchanged.
 - **Guest lag.** Pose-ahead + one-tick-in-flight gives 0 frames at full
   speed, but a guest slower than the host drops to "latest frame" and
   in-place composition slides. For overlays in the host's clip space
-  (deck's globe) host reprojection now corrects it (above). Door portals
+  (deck's globe) host reprojection now corrects it (above), and so do
+  named screen targets for an in-place guest with its own targets
+  (0.6.10; celestiary's Cesium, by default since its #391). Door portals
   still lag: options are the same-origin synchronous path (above), or
   having the host draw its stencil shell for the guest's pose rather than
   its own.
+
+- **Several frames in one drain.** The receiver replays every frame
+  since the last drain, so a host whose screen policy blends
+  (`premultiplied-over`) gets the frames stacked when a late one and the
+  next arrive together. Celestiary clears between them in `beforeFrame`
+  (#386). The receiver could do it: clear the screen-equivalent targets
+  between frames of one part, or replay only the newest frame's screen
+  draws while still running the older frames' resource calls.
 
 - **Extension-object methods.** Calls on objects returned by
   `getExtension` (`WEBGL_multi_draw`, `OVR_multiview2`, ...) bypass the
