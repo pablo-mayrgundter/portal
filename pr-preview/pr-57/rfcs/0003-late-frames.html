@@ -59,7 +59,7 @@ footer { max-width: 1120px; margin: 0 auto; padding: 20px 16px 40px; font-size: 
   <nav class="pages" aria-label="Pages"><a href="../">Summary</a><a href="../changelog.html">Changelog</a><a href="index.html" aria-current="page">RFCs</a></nav>
   <a class="demos" href="../three/" target="_blank" rel="noopener" title="The demos, in a new tab">Demos <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>
   <div class="right">
-    <span class="version" id="version-wrap"><select id="version-select" data-version="0.6.10" data-here="latest" data-snapshots-root="/portal/" aria-label="Version"><option value="latest" selected>latest · 0.6.10</option></select></span>
+    <span class="version" id="version-wrap"><select id="version-select" data-version="0.6.12" data-here="latest" data-snapshots-root="/portal/" aria-label="Version"><option value="latest" selected>latest · 0.6.12</option></select></span>
     <a href="https://github.com/pablo-mayrgundter/portal">GitHub</a>
   </div>
 </div></header>
@@ -78,11 +78,11 @@ footer { max-width: 1120px; margin: 0 auto; padding: 20px 16px 40px; font-size: 
 </tr>
 <tr>
 <td><strong>Integration</strong></td>
-<td>celestiary drawing Earth&#39;s, the Moon&#39;s and Mars&#39;s Cesium from guest pages on <code>pablo-mayrgundter.github.io/cesium-portal</code>, in lockstep: post the view, render the host&#39;s scene, wait up to 100 ms for the guest&#39;s frame, else re-run the last one</td>
+<td>celestiary drawing Earth&#39;s, the Moon&#39;s and Mars&#39;s Cesium from guest pages on <code>pablo-mayrgundter.github.io/cesium-portal</code>, by default since celestiary/web #391 (2026-12-01): post the view, render the host&#39;s scene, wait for the guest&#39;s frame (30 ms when a late one can be corrected, 100 ms when not), else compose the last one, corrected to the camera</td>
 </tr>
 <tr>
 <td><strong>Built</strong></td>
-<td>celestiary/web #309, #310, #317 (<code>?cesium=iframe</code>, the copy fallback), portal-netgl 0.6.3–0.6.8 (reprojection, parts), 0.6.9 (deferred deletes, #54), 0.6.10 (named screen targets, the guest&#39;s own view and projection on the frame-end). The Cesium fork&#39;s patch and celestiary&#39;s steps are next.</td>
+<td>celestiary/web #309, #310, #317 (the guest pages, the copy fallback), portal-netgl 0.6.3–0.6.8 (reprojection, parts), 0.6.9 (deferred deletes, #54), 0.6.10 (named screen targets, the guest&#39;s own view and projection on the frame-end), the Cesium fork&#39;s patch and celestiary&#39;s steps (celestiary/web #335, #352), then the fixes from the M2 (#386, #388), the timing split (#389), sea ice on the guest (#390) and the default (#391).</td>
 </tr>
 <tr>
 <td><strong>Tracks</strong></td>
@@ -134,6 +134,14 @@ full-screen quads. The RFC asks for:</p>
 <td>parts across the wire, the night lights at a night view</td>
 <td>3,919 of 115,680 pixels differ from the same-page Cesium, by 1</td>
 </tr>
+<tr>
+<td>guest page vs same page with late frames corrected (M2, #391), 377 m over Australia with terrain streaming</td>
+<td>36.6 fps vs 28.4; Cesium on celestiary&#39;s thread 1.8 ms vs 22.8</td>
+</tr>
+<tr>
+<td>the same, 5,700 km over Australia</td>
+<td>57.8 fps vs 58.8</td>
+</tr>
 </tbody></table>
 <p>Two findings reach beyond this guest. <strong>A hidden cross-origin iframe
 and <code>requestAnimationFrame</code>:</strong> three&#39;s <code>compileAsync</code> polls program
@@ -144,6 +152,15 @@ guest&#39;s libraries too. <strong>Two commits, two dialects:</strong> a host pr
 loaded main&#39;s guest page, which knew nothing of New York or parts, and
 features were dropped silently; a guest page now reports the protocol it
 speaks (T6).</p>
+<p>Two more came once the M2 used it (celestiary/web #386, #388).
+<strong>Several frames in one drain stack up:</strong> a late frame and the next one
+arrive together, and under a blending screen policy the second lies over
+the first (a flash a quarter too bright); the host clears between them in
+<code>beforeFrame</code>, and the receiver could. <strong>A held frame can change pose
+halfway:</strong> it finishes in a later task, after a <code>pointermove</code> may have
+moved the camera, so the host restores the pose it started with. Both are
+in DESIGN.md, <a href="https://github.com/pablo-mayrgundter/portal/blob/main/packages/portal-netgl/DESIGN.md#from-a-guest-page-on-another-site">from a guest page on another
+site</a>.</p>
 <h2 id="our-take">Our take</h2>
 <table>
 <thead>
@@ -181,7 +198,7 @@ speaks (T6).</p>
 <tr>
 <td>§4.6</td>
 <td>correction always on; <code>cesiumWait</code> 30 ms</td>
-<td><strong>Accept.</strong> Correction on, since for a frame that is on time it is the identity. Start at 30 ms, then measure 0 (compose the latest, as netmap does) against it (Q7).</td>
+<td><strong>Accept.</strong> Correction on, since for a frame that is on time it is the identity. Start at 30 ms, then measure 0 (compose the latest, as netmap does) against it (Q7); celestiary&#39;s <code>?cesiumWait=0</code> (#389) is the switch for that measurement.</td>
 </tr>
 <tr>
 <td>§5</td>
@@ -215,7 +232,7 @@ lockstep with a short wait or always-latest is the better default for a
 full-screen guest.</p>
 
 </main>
-<footer>Built from <a href="https://github.com/pablo-mayrgundter/portal/tree/main/docs/rfcs/responses">docs/rfcs/responses</a> at portal-netgl 0.6.10. Each release keeps a snapshot of these pages and the demos under <code>v/&lt;version&gt;/</code>; the pulldown in the header switches between them.</footer>
+<footer>Built from <a href="https://github.com/pablo-mayrgundter/portal/tree/main/docs/rfcs/responses">docs/rfcs/responses</a> at portal-netgl 0.6.12. Each release keeps a snapshot of these pages and the demos under <code>v/&lt;version&gt;/</code>; the pulldown in the header switches between them.</footer>
 <script>
 (function () {
   var sel = document.getElementById('version-select'); if (!sel) return;
