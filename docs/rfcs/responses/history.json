@@ -392,7 +392,7 @@
     },
     {
       "version": "0.6.12",
-      "ref": "HEAD",
+      "ref": "0c598db",
       "date": "2026-12-01",
       "label": "A guest's objects, read by the host",
       "summary": "replay.handleOf(id): the host's object for a guest's handle id, so a host reads a guest's object itself in its own pass (celestiary's Cesium terrain depth, to centimetres).",
