@@ -356,7 +356,7 @@
     },
     {
       "version": "0.6.10",
-      "ref": "8e75125",
+      "ref": "59d75e0",
       "date": "2026-10-28",
       "label": "Named screen targets",
       "summary": "A guest that draws into targets of its own names them on its frame-end, with the view and projection it drew with; a host corrects the draws into them (RFC 0003 §4, for Cesium from a guest page).",
@@ -374,7 +374,7 @@
     },
     {
       "version": "0.6.11",
-      "ref": "100e773",
+      "ref": "52ce18f",
       "date": "2026-11-03",
       "label": "The shadow draws when asked",
       "summary": "shadowDraws is settable at run time: a guest that reads its own pixels on some frames only (celestiary's sky, metering one in four) draws the others once, on the host.",

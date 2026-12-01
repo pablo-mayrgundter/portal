@@ -25,6 +25,14 @@ package is pre-1.0: pin an exact version.
 - **Built for:** celestiary's Cesium terrain depth (its #392): sampled in
   its own context, it matched Cesium's ray-cast to 7 cm at 12 km, where the
   8-bit distance it used was 100 m out.
+- **Docs:** 0.6.10's snapshot is built from the last commit of the site
+  at that version (`59d75e0`, #55's merge), and 0.6.11's from `52ce18f`,
+  not the commits that bumped them. The correction's float32 limit: a
+  camera move with Cesium's tiny near plane makes C ill-conditioned, and a
+  large one draws garbage; celestiary refuses a C with entries over 10⁴.
+  After a resize, the correction's target projection is the host's current
+  one. DESIGN.md, [Host reprojection](./packages/portal-netgl/DESIGN.md#host-reprojection)
+  (Limits, and Named screen targets). (Was #57, merged into this release.)
 
 ## 0.6.11: The shadow draws when asked (2026-11-03)
 
