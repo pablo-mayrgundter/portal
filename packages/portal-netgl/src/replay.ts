@@ -85,6 +85,17 @@ export type NetGLReplay = ((call: NetGLCall) => void) & {
   setScreenTargets(ids: ReadonlyArray<number> | null): void
   /** With `reproject` on: what the rewrite has done so far. */
   readonly reprojectStats: NetGLReprojectStats
+  /**
+   * The host's object for one of the guest's: the WebGL object this replay
+   * made for the guest's handle id (the id the recorder gives it, which a
+   * guest reads with `core.idOf`). Null for an id it never saw, and once it
+   * has replayed the object's delete. For a host that reads a guest's
+   * object itself in its own pass, by the id the guest sends it: a depth
+   * texture the guest drew, sampled for the guest's distances (celestiary,
+   * Cesium's terrain depth). No GL calls. The object is the replay's: read
+   * it, don't delete or re-specify it.
+   */
+  handleOf(id: number): object | null
 }
 
 /** A frame's screen rects, drawn for `from`, composed into `to` (pixels, `[x, y, w, h]`, GL's bottom-left origin). */
@@ -239,6 +250,12 @@ const GEOMETRY_DRAWS = new Set<string>([
   'drawRangeElements'
 ])
 
+// The deletes of GL objects, whose object then has no handle (handleOf).
+const DELETES = new Set<string>([
+  'deleteBuffer', 'deleteFramebuffer', 'deleteProgram', 'deleteQuery', 'deleteRenderbuffer', 'deleteSampler',
+  'deleteShader', 'deleteSync', 'deleteTexture', 'deleteTransformFeedback', 'deleteVertexArray'
+])
+
 // Methods every object inherits. The replay dispatches by name on the
 // receiver, so these are refused rather than called.
 const OBJECT_PROTO_NAMES = new Set<string>(Object.getOwnPropertyNames(Object.prototype))
@@ -248,6 +265,8 @@ export const makeNetGLReplay = (
   config: NetGLReplayConfig = {}
 ): NetGLReplay => {
   const idToHandle = new Map<number, object>()
+  // The guest's objects whose delete was replayed (handleOf answers null).
+  const deletedHandles = new WeakSet<object>()
   // Current draw-framebuffer binding. Null = default framebuffer (host
   // canvas). Tracked here rather than read from gl.getParameter so we
   // don't trigger a synchronous query per call.
@@ -686,6 +705,9 @@ export const makeNetGLReplay = (
       throw new Error(`NetGL replay: receiver has no method '${call.name}'`)
     }
     const result = method.apply(receiver, decodedArgs)
+    if (DELETES.has(call.name) && decodedArgs[0] && typeof decodedArgs[0] === 'object') {
+      deletedHandles.add(decodedArgs[0] as object)
+    }
 
     if (reproject) {
       if (call.name === 'createShader' && result) {
@@ -755,6 +777,10 @@ export const makeNetGLReplay = (
   }
 
   return Object.assign(replay, {
+    handleOf(id: number) {
+      const handle = idToHandle.get(id)
+      return handle !== undefined && !deletedHandles.has(handle) ? handle : null
+    },
     invalidate() {
       policy?.invalidate()
     },
