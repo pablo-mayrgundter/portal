@@ -114,7 +114,7 @@ function footer(s, text) { s.text(40, s.h - 18, text, { size: 11, fill: C.ink3 }
 // portal-netgl-inline.svg, without the tag and with links (relative to the site root),
 // which the site's root page embeds inline so its text is selectable.
 const overview = ({ tag, links }) => {
-  const s = new Svg(1200, 890)
+  const s = new Svg(1200, 1660)
   header(s, 'Portal / NetGL: link independent 3D web renderers at the GL layer',
     'Engines stay sovereign. The seam is the WebGL2 command stream, replayed into one host context.', tag ? 'portal-netgl ' + VERSION : null)
 
@@ -148,7 +148,7 @@ const overview = ({ tag, links }) => {
   s.para(p.x, by + bh + 92, 'A guest frame is ~100–500 calls. The state checkpoint restores the guest\'s GL state at each frame boundary; the host\'s framework restores or invalidates its own cache after the replay.', p.w, { size: 12, fill: C.ink2 })
 
   // modes
-  p = s.panel(40, 430, 560, 230, 'Three ways to compose')
+  p = s.panel(40, 430, 560, 230, 'Three ways to composite: the UX')
   const modes = [
     ['Door', 'a stencilled quad; the host camera carried through it; real parallax', (x, y) => { s.rect(x, y, 70, 50, { fill: C.hostBg, stroke: C.host, r: 4 }); s.rect(x + 22, y + 10, 26, 40, { fill: C.guestBg, stroke: C.guest, r: 2 }) }],
     ['In place', 'a shape (ellipsoid, mesh) stencils where the guest\'s pixels belong; depth-tested against the host', (x, y) => { s.rect(x, y, 70, 50, { fill: C.hostBg, stroke: C.host, r: 4 }); s.circle(x + 35, y + 25, 17, C.guestBg, C.guest); s.circle(x + 58, y + 14, 6, C.hostBg, C.host) }],
@@ -163,8 +163,60 @@ const overview = ({ tag, links }) => {
   let y2 = s.chip(p.x + 260, p.y, 240, 'Not yet', 'open', 'Untrusted guests (no sandbox). WebRTC. Non-affine host views. Resource lifecycle. Extension objects. WebGPU.')
   s.chip(p.x + 260, y2 + 4, 240, 'Status', 'next', 'Early prototype, pre-1.0. Pin exact versions. Looking for testers, RFCs and adopters.')
 
+  // where a guest runs: the DX
+  p = s.panel(40, 690, 1120, 380, 'Where a guest runs: domain, host or page (the DX)', { accent: C.guest })
+  s.para(p.x, p.y - 4, 'The same guest can be linked at three levels. Pick by how heavy its JavaScript is and whether it needs the DOM: each level gives it more of its own, at more cost.', p.w, { size: 12.5, fill: C.ink2 })
+  const levels = [
+    ['Domain', 'heavy', 'A cross-site iframe on a site of its own', 'Gets: its own renderer process and main thread (Chromium, Firefox).', 'For: engines that need the DOM and run a lot of JS. Cesium today.', 'Costs: one site per guest (eTLD+1: each <org>.github.io is one; paths and subdomains are not), the cross-site wire, its own origin for data and tokens.'],
+    ['Host', 'medium', 'A dedicated Worker on the host\'s origin, on an OffscreenCanvas', 'Gets: its own thread, in every browser; no second site, no origin handshake.', 'For: DOM-free engines: a three.js scene, orbit layers, a city.', 'Costs: no DOM in the guest; images as ImageBitmap. The recorder runs in a worker realm; no NetGL worker demo yet.'],
+    ['Page', 'light', 'The same page and thread: the immediate link', 'Gets: no transport and no lag: the guest draws inside the host\'s frame.', 'For: light guests, and the fallback when a guest page fails.', 'Costs: the guest\'s JavaScript lands on the host\'s frame time.'],
+  ]
+  levels.forEach(([t, weight, how, gets, forWhat, costs], i) => {
+    const x = p.x + i * 364, y0 = p.y + 40
+    s.rect(x, y0 - 22, 92, 30, { fill: [C.guestBg, C.hostBg, C.grayBg][i], stroke: [C.guest, C.host, C.gray][i], r: 15 })
+    s.text(x + 46, y0 - 2, t, { size: 14, bold: true, anchor: 'middle', fill: [C.guest, C.host, C.ink][i] })
+    s.text(x + 102, y0 - 2, weight + ' guests', { size: 13, bold: true, fill: C.ink2 })
+    let yy = s.para(x, y0 + 26, how, 340, { size: 13, bold: true })
+    for (const line of [gets, forWhat, costs]) yy = s.para(x, yy + 4, line, 340, { size: 12, fill: C.ink2 })
+  })
+  s.add(`<line x1="${p.x}" y1="${p.y + 232}" x2="${p.x + p.w}" y2="${p.y + 232}" stroke="${C.line}"/>`)
+  s.text(p.x, p.y + 254, 'Browsers', { size: 13, bold: true })
+  const notes = [
+    'Chromium isolates by site on desktop (on Android, only some sites), and merges processes under memory pressure.',
+    'Firefox (Fission) isolates by site too. Safari keeps cross-site iframes in the page\'s process: there, only a worker adds a thread.',
+    'WebGL2 on an OffscreenCanvas in a worker: Chrome 69, Firefox 105, Safari 17. Every level shares the one GPU process, and a guest\'s draws run twice (its shadow context, the host\'s replay): processes buy main-thread time, not GPU.',
+  ]
+  let ny = p.y + 254
+  notes.forEach((n) => { ny = s.para(p.x + 80, ny, n, p.w - 80, { size: 12, fill: C.ink2 }) })
+
+  // engines
+  p = s.panel(40, 1100, 1120, 330, 'Engines: as guest, as host, in a worker', { accent: C.built })
+  const cols = [0, 170, 380, 580, 790]
+  ;['Engine', 'As a guest', 'As a host', 'In a worker', 'Notes'].forEach((h, i) => s.text(p.x + cols[i], p.y - 2, h, { size: 12, bold: true, fill: C.ink3 }))
+  const dot = { built: C.built, next: C.next, later: C.gray, no: C.risk }
+  const engines = [
+    ['three.js', ['built', 'demos; celestiary'], ['built', 'three helpers; celestiary'], ['built', 'OffscreenCanvas'], 'WebGPURenderer guests on its WebGL2 backend'],
+    ['CesiumJS', ['built', 'unmodified, the Cesium shim'], ['built', 'external renderers (patched)'], ['no', 'needs the DOM'], 'celestiary: Earth, Moon, Mars in production'],
+    ['deck.gl / luma.gl', ['later', 'untried'], ['built', 'attachNetGLDeckLayer'], ['later', 'untried'], 'netmap\'s globe hosts celestiary\'s orbits'],
+    ['Babylon.js', ['later', 'untried'], ['later', 'untried'], ['next', 'OffscreenCanvas (its docs)'], 'WebGL2 and WebGPU; NetGL records WebGL2'],
+    ['PlayCanvas', ['later', 'untried'], ['later', 'untried'], ['later', 'unknown'], 'WebGL2 and WebGPU'],
+    ['MapLibre / Mapbox GL', ['later', 'untried'], ['next', 'custom layers, as deck.gl'], ['no', 'main thread only'], 'a map host, as deck.gl is a globe host'],
+    ['Unity (WebGL)', ['later', 'untried'], ['later', 'untried'], ['no', 'owns its canvas and loop'], 'Emscripten build, WebGL2'],
+    ['Godot (web)', ['later', 'untried'], ['later', 'untried'], ['no', 'owns its canvas and loop'], 'WebGL2 (the Compatibility renderer)'],
+  ]
+  engines.forEach(([name, g, h, w, note], r) => {
+    const y = p.y + 26 + r * 28
+    if (r % 2 === 0) s.rect(p.x - 8, y - 18, p.w + 16, 28, { fill: C.grayBg, stroke: 'none', r: 4 })
+    s.text(p.x, y, name, { size: 12.5, bold: true })
+    ;[g, h, w].forEach(([st, label], i) => { s.circle(p.x + cols[i + 1] + 6, y - 4, 5, dot[st]); s.text(p.x + cols[i + 1] + 18, y, label, { size: 11.5, fill: C.ink2 }) })
+    s.text(p.x + cols[4], y, note, { size: 11.5, fill: C.ink2 })
+  })
+  const ly = p.y + 26 + engines.length * 28 + 8
+  s.legend(p.x, ly, [['built', 'built and shown'], ['next', 'a path exists, not shown'], ['later', 'untried']])
+  s.circle(p.x + 470, ly - 4, 5.5, C.risk); s.text(p.x + 481, ly, 'not possible as it stands', { size: 12, fill: C.ink2 })
+
   // rfcs band
-  p = s.panel(40, 690, 1120, 170, 'Three RFCs, from three real integrations, and the maintainers\' responses', { accent: C.open })
+  p = s.panel(40, 1460, 1120, 170, 'Three RFCs, from three real integrations, and the maintainers\' responses', { accent: C.open })
   const rf = [
     ['RFC 0001 · Globe + orbit layers', 'netmap (deck.gl globe) hosts celestiary\'s orbits from another origin. Overlay kind, shared depth, the view, time, anchors, trust.', 'built 0.5–0.6.8 · 29 questions'],
     ['RFC 0002 · Nested in-place guests', 'celestiary → Cesium → Slop New York on one page. Flat chains, in-frame contract, light, ground, the enu frame, lean, staging.', 'shipped composed · library pieces for 0.7'],

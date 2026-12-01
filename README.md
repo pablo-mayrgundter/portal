@@ -82,6 +82,52 @@ Untrusted guests, resource lifecycle and WebGPU are among DESIGN.md's
 what the RFCs ask for next is in the responses'
 [synthesis](./docs/rfcs/responses/README.md).
 
+## Where a guest runs
+
+A guest is composited one of three ways, its *UX*: through a **door** (a
+stencilled quad the host's camera looks through), **in place** of a host
+object (a shape stencils where its pixels belong), or as an **overlay** in
+the host's clip space. Separately, a guest is *linked* at one of three
+levels, its *DX*. Pick by how heavy its JavaScript is and whether it needs
+the DOM:
+
+| Level | Guests | How | What it gets | What it costs |
+|---|---|---|---|---|
+| **Domain** | heavy | a cross-site iframe on a site of its own | its own renderer process and main thread (Chromium, Firefox) | a site per guest (eTLD+1: each `<org>.github.io` is one; paths and subdomains are not), the cross-site wire, its own origin for data and tokens |
+| **Host** | medium | a dedicated Worker on the host's origin, on an `OffscreenCanvas` | its own thread in every browser; no second site, no origin handshake | no DOM in the guest; images as `ImageBitmap`. The recorder runs in a worker realm; no NetGL worker demo yet |
+| **Page** | light | the same page and thread: the immediate link | no transport, no lag | the guest's JavaScript on the host's frame time |
+
+Cesium needs the DOM, so it runs at the domain level (celestiary's Earth, on
+its own guest page). A DOM-free three.js scene can run at the host level.
+
+Browsers:
+- **Chromium** isolates by site on desktop (on Android, only some sites),
+  and merges processes under memory pressure.
+- **Firefox** (Fission) isolates by site too.
+- **Safari** keeps cross-site iframes in the page's process: there, only a
+  worker adds a thread.
+- **WebGL2 on an `OffscreenCanvas` in a worker:** Chrome 69, Firefox 105,
+  Safari 17.
+- **One GPU process for all.** Every level shares it, and a guest's draws
+  run twice (its shadow context, the host's replay): processes buy
+  main-thread time, not GPU.
+
+### Engines
+
+| Engine | As a guest | As a host | In a worker | Notes |
+|---|---|---|---|---|
+| three.js | built: the demos, celestiary | built: the three helpers, celestiary | yes, `OffscreenCanvas` | `WebGPURenderer` guests on its WebGL2 backend |
+| CesiumJS | built: unmodified, with the Cesium shim | built: external renderers (patched) | no: needs the DOM | celestiary's Earth, Moon and Mars, in production |
+| deck.gl / luma.gl | untried | built: `attachNetGLDeckLayer` | untried | netmap's globe hosts celestiary's orbits |
+| Babylon.js | untried | untried | its docs say so | WebGL2 and WebGPU engines; NetGL records WebGL2 |
+| PlayCanvas | untried | untried | unknown | WebGL2 and WebGPU |
+| MapLibre GL / Mapbox GL | untried | a path: custom layers, as deck.gl | no: renders on the main thread | a map host, as deck.gl is a globe host |
+| Unity (WebGL) | untried | untried | no: owns its canvas and loop | Emscripten build, WebGL2 |
+| Godot (web) | untried | untried | no: owns its canvas and loop | WebGL2, the Compatibility renderer |
+
+The [overview](https://pablo-mayrgundter.github.io/portal/) has both as
+panels. Tried another engine? [Tell us](#get-involved).
+
 ## Packages
 
 | Package | What | Status |
