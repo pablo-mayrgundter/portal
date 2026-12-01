@@ -140,7 +140,7 @@ build and why; the open questions are where the argument is.</p>
 <td>Binding</td>
 <td>cross-origin iframe, asynchronous, wire 2</td>
 <td>same page, synchronous, two links deep</td>
-<td>cross-site iframe, lockstep (wait up to 100 ms, then re-run the last frame)</td>
+<td>cross-site iframe, lockstep (wait 30 ms for a frame it can correct, else compose the last one corrected); celestiary&#39;s default since its #391</td>
 </tr>
 <tr>
 <td>Composition</td>
@@ -170,7 +170,7 @@ build and why; the open questions are where the argument is.</p>
 <td>Built</td>
 <td>portal-netgl 0.5.0 to 0.6.8; celestiary/web #296, #304; netmap #7, #8</td>
 <td>celestiary/web #287, slop-newyork #1, the Cesium fork&#39;s external renderers; the library pieces not yet</td>
-<td>celestiary/web #309, #310, #317; portal-netgl 0.6.9 (deferred deletes), 0.6.10 (named targets); the fork patch not yet</td>
+<td>celestiary/web #309, #310, #317, #335, #352, #386–#391; portal-netgl 0.6.9 (deferred deletes), 0.6.10 (named targets); the fork patch</td>
 </tr>
 <tr>
 <td>Open questions</td>
