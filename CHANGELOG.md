@@ -13,6 +13,19 @@ Every version's demos are kept at
 0.6.8 are reconstructions built from that version's last commit. The
 package is pre-1.0: pin an exact version.
 
+## 0.6.12: A guest's objects, read by the host (2026-12-01)
+
+- **Host:** `replay.handleOf(id)` answers the host's object for one of the
+  guest's, by the handle id the guest reads with `core.idOf`: null for an
+  id the replay never saw, and once it replayed the object's delete. A host
+  reads a guest's object itself in its own pass (a depth texture the guest
+  drew), told only its id. No GL calls. On the host receiver's
+  `receiver.replay` and the immediate link's `link.replay`. DESIGN.md, *A
+  guest's objects, read by the host*.
+- **Built for:** celestiary's Cesium terrain depth (its #392): sampled in
+  its own context, it matched Cesium's ray-cast to 7 cm at 12 km, where the
+  8-bit distance it used was 100 m out.
+
 ## 0.6.11: The shadow draws when asked (2026-11-03)
 
 - **Guest:** `shadowDraws` is settable at run time, on the guest context

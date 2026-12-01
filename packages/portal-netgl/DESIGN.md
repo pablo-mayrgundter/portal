@@ -1061,6 +1061,28 @@ like the adapter folding away the redraw a new frame needs (only 38 of
   queued redraw, at most one draw a frame (`luma-control.test.ts`, "a
   frame that lands after a draw ...").
 
+### A guest's objects, read by the host (0.6.12)
+
+Celestiary's #392: its atmosphere and a peer guest (a three.js city beside
+Cesium) need Cesium's terrain depth to the centimetre, and what Cesium
+handed over was an 8-bit distance packed into its frame's alpha. But the
+replay makes every guest object in the host's context, Cesium's depth
+texture too: the host needn't be sent the depth, only told which texture.
+`replay.handleOf(id)` answers the host's object for the guest's handle id,
+from the map the replay keeps anyway (`idToHandle`); the guest names it
+with `core.idOf`. Null for an unknown id, and once the replay has run the
+object's delete (a weak set of deleted objects: the map keeps its entries,
+since a re-run's calls still decode by id until the next drain's deletes,
+0.6.9). No GL calls. In celestiary's prototype, Cesium's log depth sampled
+this way matched Cesium's own ray-cast to the ground to 5.6e-6 of the
+distance at 12 km (7 cm), against 6.9e-3 for the alpha
+([celestiary design/NewYorkPeer.md](https://github.com/celestiary/web/blob/main/design/NewYorkPeer.md)).
+
+What the host must know to use such an object is the guest's business
+(here, the frame's near and far, from the frame-end's projection, for the
+log depth's inverse); the library only resolves the name. The object is
+the frame the replay last ran's: read it after `drain()`, before the next.
+
 ## Celestiary × Cesium: the plan
 
 *Shipped.* Celestiary's Earth, Moon and Mars layers (celestiary/web

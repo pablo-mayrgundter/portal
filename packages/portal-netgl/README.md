@@ -197,6 +197,24 @@ guest negotiated (`version`, `port`: `'none' | 'offered' | 'open'`) and
 counts messages, items and batches; `wire: 1` or `messageChannel: false`
 in the config turn batching or the port off.
 
+**Reading a guest's objects** (0.6.12). Every object the guest makes is
+replayed into your context, so a host can read one itself, in its own pass:
+`receiver.replay.handleOf(id)` is your context's object for the guest's
+handle id, null for an id it never saw or once it replayed its delete. The
+guest names the object by id (`core.idOf(object)`, the recorder's id) in a
+message of its own. Read it; don't delete or re-specify it, it's the
+replay's. No GL calls.
+
+```js
+// The guest page: the depth texture its scene drew, by id.
+core.transport.post({ type: 'my:depth', id: core.idOf(depthTexture) })
+// The host, in its own pass after drain():
+const depth = receiver.replay.handleOf(msg.id)   // a WebGLTexture in your context
+gl.bindTexture(gl.TEXTURE_2D, depth)
+```
+
+`makeNetGLImmediateLink`'s `link.replay` has it too.
+
 ## Cross-origin iframes
 
 Pin both ends to each other's origin. The allow-lists are your own

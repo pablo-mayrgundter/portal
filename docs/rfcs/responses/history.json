@@ -389,6 +389,24 @@
       ],
       "docs": true,
       "prs": []
+    },
+    {
+      "version": "0.6.12",
+      "ref": "HEAD",
+      "date": "2026-12-01",
+      "label": "A guest's objects, read by the host",
+      "summary": "replay.handleOf(id): the host's object for a guest's handle id, so a host reads a guest's object itself in its own pass (celestiary's Cesium terrain depth, to centimetres).",
+      "demos": [
+        "three",
+        "iframe",
+        "worker",
+        "netgl",
+        "netgl-celestiary",
+        "netgl-cesium",
+        "netgl-deck"
+      ],
+      "docs": true,
+      "prs": []
     }
   ]
 }
