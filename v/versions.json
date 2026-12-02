@@ -1,6 +1,7 @@
 {
-  "latest": "0.6.12",
+  "latest": "0.7.0",
   "versions": [
+    "0.7.0",
     "0.6.12",
     "0.6.11",
     "0.6.10",
@@ -22,6 +23,21 @@
     "0.0.0-frame-rpc"
   ],
   "meta": {
+    "0.7.0": {
+      "date": "2026-12-02",
+      "label": "Packed batches, wire 3",
+      "demos": [
+        "three",
+        "iframe",
+        "worker",
+        "netgl",
+        "netgl-celestiary",
+        "netgl-cesium",
+        "netgl-deck"
+      ],
+      "docs": true,
+      "reconstructed": false
+    },
     "0.6.12": {
       "date": "2026-12-01",
       "label": "A guest's objects, read by the host",
@@ -314,5 +330,5 @@
       "layout": "demo-root"
     }
   },
-  "updated": "2026-12-02T00:24:53.358Z"
+  "updated": "2026-12-02T05:41:50.968Z"
 }
