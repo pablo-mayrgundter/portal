@@ -59,7 +59,7 @@ footer { max-width: 1120px; margin: 0 auto; padding: 20px 16px 40px; font-size: 
   <nav class="pages" aria-label="Pages"><a href="./">Summary</a><a href="changelog.html" aria-current="page">Changelog</a><a href="rfcs/index.html">RFCs</a></nav>
   <a class="demos" href="three/" target="_blank" rel="noopener" title="The demos, in a new tab">Demos <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>
   <div class="right">
-    <span class="version" id="version-wrap"><select id="version-select" data-version="0.7.0" data-here="latest" data-snapshots-root="/portal/" aria-label="Version"><option value="latest" selected>latest · 0.7.0</option></select></span>
+    <span class="version" id="version-wrap"><select id="version-select" data-version="0.7.1" data-here="latest" data-snapshots-root="/portal/" aria-label="Version"><option value="latest" selected>latest · 0.7.1</option></select></span>
     <a href="https://github.com/pablo-mayrgundter/portal">GitHub</a>
   </div>
 </div></header>
@@ -76,6 +76,21 @@ Every version&#39;s demos are kept at
 <code>https://pablo-mayrgundter.github.io/portal/v/&lt;version&gt;/</code>; the ones before
 0.6.8 are reconstructions built from that version&#39;s last commit. The
 package is pre-1.0: pin an exact version.</p>
+<h2 id="071-a-views-parts-drain-together-2026-12-02">0.7.1: A view&#39;s parts drain together (2026-12-02)</h2>
+<ul>
+<li><strong>Protocol:</strong> a frame-end can say more parts of its view follow
+(<code>continues: true</code>; <code>endFrame({ continues: true })</code> on the guest
+context). The receiver holds such frames until the view&#39;s last part
+arrives and makes them pending together, so <code>drain()</code> takes all of a
+view&#39;s parts or none, and a re-run re-runs them all. Before, a host
+that drains without waiting for the guest could take a view&#39;s day frame
+in one drain and its second part in the next, and re-run the second
+alone over a stale first. DESIGN.md,
+<a href="https://github.com/pablo-mayrgundter/portal/blob/main/packages/portal-netgl/DESIGN.md#parts-several-draws-for-one-view">Parts</a>.</li>
+<li><strong>Compatibility:</strong> an optional field; an older receiver ignores it and
+drains as before, and a guest that never sets it is unaffected. No
+other API changes.</li>
+</ul>
 <h2 id="070-packed-batches-wire-3-2026-12-02">0.7.0: Packed batches, wire 3 (2026-12-02)</h2>
 <ul>
 <li><strong>Protocol:</strong> wire 3. A frame&#39;s batch crosses as one ArrayBuffer,
@@ -421,7 +436,7 @@ proxy and a share proxy for social previews
 </ul>
 
 </main>
-<footer>Built from <a href="https://github.com/pablo-mayrgundter/portal/tree/main/docs/rfcs/responses">docs/rfcs/responses</a> at portal-netgl 0.7.0. Each release keeps a snapshot of these pages and the demos under <code>v/&lt;version&gt;/</code>; the pulldown in the header switches between them.</footer>
+<footer>Built from <a href="https://github.com/pablo-mayrgundter/portal/tree/main/docs/rfcs/responses">docs/rfcs/responses</a> at portal-netgl 0.7.1. Each release keeps a snapshot of these pages and the demos under <code>v/&lt;version&gt;/</code>; the pulldown in the header switches between them.</footer>
 <script>
 (function () {
   var sel = document.getElementById('version-select'); if (!sel) return;
