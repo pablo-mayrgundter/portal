@@ -407,6 +407,24 @@
       ],
       "docs": true,
       "prs": []
+    },
+    {
+      "version": "0.7.0",
+      "ref": "HEAD",
+      "date": "2026-12-02",
+      "label": "Packed batches, wire 3",
+      "summary": "Wire 3: a frame's batch as one transferred ArrayBuffer, written as the calls are recorded, strings interned across frames, so neither side structured-clones thousands of call objects (a Cesium frame's postMessage 3.7 ms to 0.4 ms, the host's deserialisation 2.4 ms to under 0.1). Negotiated; older peers keep wire 2.",
+      "demos": [
+        "three",
+        "iframe",
+        "worker",
+        "netgl",
+        "netgl-celestiary",
+        "netgl-cesium",
+        "netgl-deck"
+      ],
+      "docs": true,
+      "prs": []
     }
   ]
 }

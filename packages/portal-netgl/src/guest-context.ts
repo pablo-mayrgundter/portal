@@ -31,6 +31,7 @@ import {
   type NetGLStreamItem
 } from './messages'
 import type { ColorRGB, PortalAnchor } from './portal-types'
+import { makeNetGLPacker, type NetGLPacker } from './packed'
 import { makeNetGLRecorderSession } from './recorder'
 import type { NetGLTransport } from './renderer'
 import { windowTransport } from './window-transport'
@@ -48,7 +49,8 @@ export type NetGLReadyMessage = {
   background: ColorRGB
   /**
    * The highest wire version the guest speaks (absent: 1). 2: it sends
-   * `netgl:batch` once the host's ack says 2 as well.
+   * `netgl:batch` once the host's ack says 2 as well; 3: `netgl:packed`
+   * once the ack says 3.
    */
   wire?: number
   /**
@@ -101,8 +103,12 @@ export type NetGLGuestContextConfig = {
    * one it passed in. `false`: no port (batches still go on the transport).
    */
   messageChannel?: 'stream' | 'all' | false
-  /** Highest wire version to offer. Default 2; 1 posts one message per call. */
-  wire?: 1 | 2
+  /**
+   * Highest wire version to offer. Default 3 (a frame packed into one
+   * transferred ArrayBuffer); 2 sends a frame as one batch of call
+   * objects; 1 posts one message per call.
+   */
+  wire?: 1 | 2 | 3
   /**
    * Execute draws and clears on the shadow too. Default true: the shadow
    * then holds the guest's rendered frame, for readback such as picking.
@@ -119,12 +125,14 @@ export type NetGLGuestContextConfig = {
 
 /** What the guest and its host agreed on, from the ready handshake. */
 export type NetGLGuestWire = {
-  /** 1 until a host's ack says 2. */
+  /** 1 until a host's ack says 2 or 3. */
   readonly version: number
   /** Whether the stream goes over the host's MessageChannel. */
   readonly port: boolean
-  /** Batches sent (wire 2). */
+  /** Batches sent (wire 2 or 3). */
   readonly batches: number
+  /** Bytes of the packed batches sent (wire 3): their buffers and their own payloads'. */
+  readonly bytes: number
 }
 
 export type NetGLGuestContext = {
@@ -268,35 +276,73 @@ export const makeNetGLGuestContext = (config: NetGLGuestContextConfig = {}): Net
   if (!shadow) throw new Error('makeNetGLGuestContext: failed to create WebGL2 shadow context')
 
   // The wire. Until the host's ack says 2, every item goes out alone, as
-  // wire 1 has it; after, items queue and go as one batch per frame-end.
+  // wire 1 has it; after, items queue and go as one batch per frame-end:
+  // in wire 2 as call objects, in wire 3 packed (`packed.ts`).
   let version = 1
   let port: MessagePort | null = null
   let batches = 0
+  let bytes = 0
+  let packer: NetGLPacker | null = null
   // Stream items posted on `base`: counted so that the host, after the
   // switch to the port, can wait for the ones still in flight on the window.
   let windowItems = 0
   let queue: NetGLStreamItem[] = []
   let queueTransfer: Transferable[] = []
 
+  const send = (msg: unknown, transfer: Transferable[], items: number): void => {
+    if (port) {
+      port.postMessage(msg, transfer)
+    } else {
+      base.post(msg, transfer)
+      windowItems += items
+    }
+  }
+
+  const flushPacked = (): void => {
+    const out = packer?.flush()
+    if (!out) return
+    // Before the post, which detaches the buffers.
+    let size = out.msg.buf.byteLength
+    for (const b of out.msg.bufs ?? []) size += b.byteLength
+    try {
+      send(out.msg, out.transfer, out.msg.n)
+    } catch (err) {
+      // Not sent: the strings it defined go in the next batch.
+      packer?.abort(out.msg)
+      throw err
+    }
+    batches += 1
+    bytes += size
+  }
+
   const flush = (): void => {
+    if (packer) flushPacked()
     if (queue.length === 0) return
     const msg: NetGLBatch = { type: 'netgl:batch', batch: queue }
     const transfer = queueTransfer
     queue = []
     queueTransfer = []
     batches += 1
-    if (port) {
-      port.postMessage(msg, transfer)
-    } else {
-      windowItems += msg.batch.length
-      base.post(msg, transfer)
-    }
+    send(msg, transfer, msg.batch.length)
   }
 
   const postItem = (item: NetGLStreamItem, transfer?: Transferable[], urgent?: boolean): void => {
     if (version < 2) {
       windowItems += 1
       base.post(item, transfer)
+      return
+    }
+    if (packer) {
+      if (!urgent) {
+        packer.item(item, transfer)
+        return
+      }
+      // As in wire 2, an urgent call goes now, alone: as a `netgl:batch`
+      // of one, which a wire-3 host reads too, so a call that can't be
+      // cloned loses only itself and not the batch's strings.
+      flushPacked()
+      batches += 1
+      send({ type: 'netgl:batch', batch: [item] } satisfies NetGLBatch, transfer ?? [], 1)
       return
     }
     // An app object that must be serialised before the call returns (an
@@ -360,10 +406,15 @@ export const makeNetGLGuestContext = (config: NetGLGuestContextConfig = {}): Net
     const ack = msg as NetGLReadyAckMessage
     const agreed = Math.min(offerWire, typeof ack.wire === 'number' ? ack.wire : 1)
     if (agreed >= 2) {
-      version = 2
+      version = Math.min(agreed, 3)
       // From here a call may wait in the queue until the frame ends, so its
       // arrays are copied when it's recorded.
       recorder.snapshot = true
+      if (version >= 3) {
+        // The recorder writes its calls straight into the packed batch.
+        packer = makeNetGLPacker()
+        recorder.pack = packer
+      }
       const p = ack.port
       if (portMode !== false && p && typeof (p as MessagePort).postMessage === 'function') {
         openPort(p, typeof ack.seq === 'number' ? ack.seq : 0)
@@ -393,6 +444,9 @@ export const makeNetGLGuestContext = (config: NetGLGuestContextConfig = {}): Net
       },
       get batches() {
         return batches
+      },
+      get bytes() {
+        return bytes
       }
     },
     get shadowDraws() {

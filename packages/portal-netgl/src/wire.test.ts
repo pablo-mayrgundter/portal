@@ -1,4 +1,4 @@
-// Wire 2 end to end: makeNetGLGuestContext and makeNetGLHostReceiver over an
+// Wire 2 and 3 end to end: makeNetGLGuestContext and makeNetGLHostReceiver over an
 // in-memory pair of "windows" (asynchronous, structured clone with
 // transfer, as postMessage) and a real MessageChannel. Batches, the legacy
 // wire, the port handshake and its origin pinning, ordering across the
@@ -90,7 +90,7 @@ const mockHostGl = () => {
 const ANCHOR = { position: [0, 0, 0] as const, normal: [0, 0, 1] as const, up: [0, 1, 0] as const }
 const settle = (ms = 30) => new Promise((r) => setTimeout(r, ms))
 
-const setup = (opts: {
+const setupAny = (opts: {
   guest?: Partial<NetGLGuestContextConfig>
   host?: Partial<NetGLHostReceiverConfig>
   outputOrigin?: string | null
@@ -101,14 +101,19 @@ const setup = (opts: {
   const guest = makeNetGLGuestContext({ canvas: fakeCanvas(), transport: pair.guest, checkpoints: false, ...opts.guest })
   return { pair, host, receiver, guest }
 }
+const setup = setupAny
 
-describe('wire 2: batches', () => {
-  it('negotiates wire 2 and sends one message per frame', async () => {
+// Every batch test runs on wire 2 (call objects) and wire 3 (packed).
+describe.each([2, 3] as const)('wire %i: batches', (wire) => {
+  const setup = (opts: Parameters<typeof setupAny>[0] = {}) =>
+    setupAny({ ...opts, guest: { wire, ...opts.guest } })
+
+  it('negotiates the wire and sends one message per frame', async () => {
     const { pair, host, receiver, guest } = setup({ guest: { messageChannel: false } })
     guest.announce(ANCHOR)
     await settle()
-    expect(guest.wire.version).toBe(2)
-    expect(receiver.wire.version).toBe(2)
+    expect(guest.wire.version).toBe(wire)
+    expect(receiver.wire.version).toBe(wire)
     expect(guest.wire.port).toBe(false)
     const before = pair.stats.toHost
     const buf = guest.gl.createBuffer()
@@ -343,14 +348,14 @@ describe('wire 2: the MessageChannel', () => {
       guest.announce(ANCHOR)
       await settle()
       expect(receiver.wire.port).toBe('none')
-      expect(guest.wire.version).toBe(2)
+      expect(guest.wire.version).toBe(3)
       expect(guest.wire.port).toBe(false)
     }
     const { receiver, guest } = setup({ host: { messageChannel: false } })
     guest.announce(ANCHOR)
     await settle()
     expect(receiver.wire.port).toBe('none')
-    expect(guest.wire.version).toBe(2)
+    expect(guest.wire.version).toBe(3)
   })
 
   it('hands one port per guest page load, and a new one on a reload', async () => {

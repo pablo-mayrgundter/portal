@@ -13,6 +13,42 @@ Every version's demos are kept at
 0.6.8 are reconstructions built from that version's last commit. The
 package is pre-1.0: pin an exact version.
 
+## 0.7.0: Packed batches, wire 3 (2026-12-02)
+
+- **Protocol:** wire 3. A frame's batch crosses as one ArrayBuffer,
+  transferred (`{ type: 'netgl:packed', ... }`): opcodes, handles and
+  numbers in typed arrays (NaN, ±Infinity and -0 exact), the data of
+  small typed arrays inline at aligned offsets, larger uploads and
+  ArrayBuffer / ImageData arguments in buffers of their own, also
+  transferred, and strings in a table interned across frames, so a
+  method or uniform name costs a word after its first frame. Frame-ends,
+  and calls with an argument it has no packed form for, ride along as
+  objects in their place; an `ImageBitmap` call still goes at once, alone.
+  The recorder writes each call straight into the batch (the session's
+  new `pack` sink), with no call object; the receiver unpacks it into the
+  calls wire 2 carries, so frame buffering, re-runs, deferred deletes and
+  the replay are unchanged. DESIGN.md,
+  [Packed batches](./packages/portal-netgl/DESIGN.md#packed-batches-wire-3).
+- **Compatibility:** agreed in the ready handshake, as wire 2 was: a 0.7
+  guest offers 3 and sends a 0.6 host (which acks 2) batches of call
+  objects as before; a 0.7 host reads a 0.6 guest's batches and a 0.5
+  guest's calls. Default 3 where both sides speak it; `wire: 2` (or 1) on
+  `makeNetGLGuestContext` or `makeNetGLHostReceiver` holds either side
+  lower. `wire.bytes` on both counts the packed bytes.
+  `makeNetGLPacker`, `makeNetGLUnpacker` and `isNetGLPackedBatch` are
+  exported for other transports. No other API changes.
+- **Measured** (a Cesium-shaped frame: 247 draws, ~3,200 calls, a
+  256 × 256 tile): in node, a structured clone of the wire-2 batch took
+  5.3 ms against 0.02 ms for the packed one, 553 KB and 994 transferables
+  against 362 KB and 2, and the whole round trip (record, post, unpack,
+  drain) went from ~9 ms to ~3 ms; across a cross-site iframe in headless
+  Chromium the guest's `postMessage` went from 3.7 ms to 0.4 ms and the
+  host's deserialisation from 2.4 ms to under 0.1 ms.
+  `npx vitest bench --run packages/portal-netgl/bench`.
+- **Built for:** celestiary's Cesium on its cross-origin guest page, which
+  spent about 5.4 ms in the guest's `postMessage` and 6.1 ms on the host
+  every frame on an Apple M2.
+
 ## 0.6.12: A guest's objects, read by the host (2026-12-01)
 
 - **Host:** `replay.handleOf(id)` answers the host's object for one of the

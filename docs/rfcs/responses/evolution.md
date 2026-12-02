@@ -51,6 +51,7 @@ Cesium demo is asked for them (`?imagery=osm`).
 | 0.6.5 | 2026-10-26 | `b7a1225` | A frame drawn for one buffer size is mapped when the host's buffer changed size. | | [`v/0.6.5/`](https://pablo-mayrgundter.github.io/portal/v/0.6.5/) |
 | 0.6.6 | 2026-10-26 | `b84275f` | The Cesium shim passes `shadowDraws` through. | | [`v/0.6.6/`](https://pablo-mayrgundter.github.io/portal/v/0.6.6/) |
 | 0.6.7 | 2026-10-27 | `e4f63d0` | A lagging frame's point sizes and line widths follow the host's pixel ratio. | | [`v/0.6.7/`](https://pablo-mayrgundter.github.io/portal/v/0.6.7/) |
+| 0.7.0 | 2026-12-02 | | **Packed batches, wire 3.** A frame's batch crosses as one transferred ArrayBuffer, written as the calls are recorded, with strings interned across frames: a Cesium frame's `postMessage` from 3.7 ms to 0.4 ms, the host's deserialisation from 2.4 ms to under 0.1, across a cross-site iframe. Negotiated; 0.6 peers keep wire 2. | | [`v/0.7.0/`](https://pablo-mayrgundter.github.io/portal/v/0.7.0/) |
 | 0.6.12 | 2026-12-01 | `0c598db` | **A guest's objects, read by the host.** `replay.handleOf(id)`: the host's object for one of the guest's, so it reads a guest's texture in its own pass (celestiary's Cesium terrain depth, to centimetres). | | [`v/0.6.12/`](https://pablo-mayrgundter.github.io/portal/v/0.6.12/) |
 | 0.6.11 | 2026-11-03 | `52ce18f` | **The shadow draws when asked.** `shadowDraws` is settable at run time, so a guest that reads its pixels on some frames only draws the rest once, on the host. | | [`v/0.6.11/`](https://pablo-mayrgundter.github.io/portal/v/0.6.11/) |
 | 0.6.10 | 2026-10-28 | `59d75e0` | **Named screen targets.** A guest that draws into targets of its own names them on its frame-end, with the view and projection it drew with, and a host corrects the draws into them: reprojection for Cesium's full-screen composite. RFC 0003's second step. | | [`v/0.6.10/`](https://pablo-mayrgundter.github.io/portal/v/0.6.10/) |
@@ -62,14 +63,14 @@ Cesium demo is asked for them (`?imagery=osm`).
 Read down the columns rather than across the rows: each release moved
 one or two of six axes, and the axes are the protocol.
 
-| Axis | Before NetGL | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6.x |
-|---|---|---|---|---|---|---|---|
-| **What crosses the wire** | bitmaps: colour and packed depth per frame | GL calls, one message each | | | | | one batch per frame, sliced uploads, transferred buffers (0.6.0) |
-| **Whose state the guest's is** | the endpoint's own context | a shadow context answers synchronously | the checkpoint re-emits it per frame | tracked, no queries | deferred across sub-frames | | the shadow stops drawing (0.6.2), and draws when asked (0.6.11) |
-| **What the host may override** | stencil and oblique clip, by hand per material | door-fit viewport remap | the screen policy: stencil, clears, blend, target | | `clear: 'none'` | | viewport map (0.6.5), parts to their own targets (0.6.8) |
-| **How two scenes compose** | a door | a door, a real app through it | in place: Cesium's Earth under a stencilled shape | | inside the host's pass, per frustum | an overlay in the host's clip space | the host reads a guest's object (0.6.12) |
-| **What happens when a frame is late** | | batches concatenated; a stale frame re-run | a deleting frame never re-run; ready re-sent until acked | | | one view in flight; `canRerun` | redraw folding (0.6.1); reprojection and `viewId` (0.6.3, 0.6.4, 0.6.7); deletes deferred, any frame re-run (0.6.9); named screen targets and the guest's own projection (0.6.10) |
-| **Who is talking** | same origin | `netgl:ready` | same-page link | | | `layer:view`, `hello-ack`, `invalidate`; origins pinned both ways | the port negotiated (0.6.0); `part` on the frame-end (0.6.8) |
+| Axis | Before NetGL | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6.x | 0.7 |
+|---|---|---|---|---|---|---|---|---|
+| **What crosses the wire** | bitmaps: colour and packed depth per frame | GL calls, one message each | | | | | one batch per frame, sliced uploads, transferred buffers (0.6.0) | one packed, transferred buffer per frame; strings interned (0.7.0) |
+| **Whose state the guest's is** | the endpoint's own context | a shadow context answers synchronously | the checkpoint re-emits it per frame | tracked, no queries | deferred across sub-frames | | the shadow stops drawing (0.6.2), and draws when asked (0.6.11) | |
+| **What the host may override** | stencil and oblique clip, by hand per material | door-fit viewport remap | the screen policy: stencil, clears, blend, target | | `clear: 'none'` | | viewport map (0.6.5), parts to their own targets (0.6.8) | |
+| **How two scenes compose** | a door | a door, a real app through it | in place: Cesium's Earth under a stencilled shape | | inside the host's pass, per frustum | an overlay in the host's clip space | the host reads a guest's object (0.6.12) | |
+| **What happens when a frame is late** | | batches concatenated; a stale frame re-run | a deleting frame never re-run; ready re-sent until acked | | | one view in flight; `canRerun` | redraw folding (0.6.1); reprojection and `viewId` (0.6.3, 0.6.4, 0.6.7); deletes deferred, any frame re-run (0.6.9); named screen targets and the guest's own projection (0.6.10) | |
+| **Who is talking** | same origin | `netgl:ready` | same-page link | | | `layer:view`, `hello-ack`, `invalidate`; origins pinned both ways | the port negotiated (0.6.0); `part` on the frame-end (0.6.8) | wire 3 negotiated (0.7.0) |
 
 Three moves explain most of it:
 

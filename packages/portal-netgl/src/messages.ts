@@ -1,3 +1,5 @@
+import type { NetGLPackedBatch } from './packed'
+
 // Serialised form of a single GL call. Args are encoded such that the wire
 // can carry primitives, GL resource handles (as opaque netglIDs), typed
 // arrays / ArrayBuffers (the WebGL data-upload path), and the small handful
@@ -86,7 +88,7 @@ export type NetGLFrameEnd = {
 }
 
 /** Union of every stream message kind the NetGL protocol sends on the wire. */
-export type NetGLWireMessage = NetGLCall | NetGLFrameEnd | NetGLBatch
+export type NetGLWireMessage = NetGLCall | NetGLFrameEnd | NetGLBatch | NetGLPackedBatch
 
 /** Type guard: is this wire message a NetGLCall (rather than a marker)? */
 export const isNetGLCall = (msg: unknown): msg is NetGLCall =>
@@ -107,9 +109,15 @@ export const isNetGLFrameEnd = (msg: unknown): msg is NetGLFrameEnd =>
 // `netgl:ready` handshake, so a wire-2 guest talks wire 1 to an older host
 // and a wire-2 host accepts wire 1 from an older guest. DESIGN.md, "Wire
 // protocol".
+//
+// Wire 3 (0.7.0) packs a batch into one transferred ArrayBuffer
+// (`netgl:packed`, `packed.ts`), so neither side structured-clones a
+// frame's thousands of call objects. Agreed in the same handshake: a
+// wire-3 guest sends `netgl:batch` to a wire-2 host, and a wire-3 host
+// reads either.
 
 /** The highest wire version this build speaks. */
-export const NETGL_WIRE_VERSION = 2
+export const NETGL_WIRE_VERSION = 3
 
 /** One item of the call stream: a call or a frame-end marker. */
 export type NetGLStreamItem = NetGLCall | NetGLFrameEnd

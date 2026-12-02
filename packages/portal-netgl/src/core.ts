@@ -73,6 +73,17 @@ export type {
   NetGLPortOpenMessage
 } from './messages'
 export { isNetGLCall, isNetGLFrameEnd, isNetGLBatch, NETGL_WIRE_VERSION } from './messages'
+export {
+  makeNetGLPacker,
+  makeNetGLUnpacker,
+  isNetGLPackedBatch,
+  NETGL_PACK_INLINE_MAX,
+  type NetGLPackedBatch,
+  type NetGLPacker,
+  type NetGLPackerOptions,
+  type NetGLPackSink,
+  type NetGLUnpacker
+} from './packed'
 export type {
   ColorRGB,
   Mat4,
