@@ -59,7 +59,7 @@ footer { max-width: 1120px; margin: 0 auto; padding: 20px 16px 40px; font-size: 
   <nav class="pages" aria-label="Pages"><a href="./">Summary</a><a href="changelog.html" aria-current="page">Changelog</a><a href="rfcs/index.html">RFCs</a></nav>
   <a class="demos" href="three/" target="_blank" rel="noopener" title="The demos, in a new tab">Demos <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>
   <div class="right">
-    <span class="version" id="version-wrap"><select id="version-select" data-version="0.6.12" data-here="latest" data-snapshots-root="/portal/" aria-label="Version"><option value="latest" selected>latest · 0.6.12</option></select></span>
+    <span class="version" id="version-wrap"><select id="version-select" data-version="0.7.0" data-here="latest" data-snapshots-root="/portal/" aria-label="Version"><option value="latest" selected>latest · 0.7.0</option></select></span>
     <a href="https://github.com/pablo-mayrgundter/portal">GitHub</a>
   </div>
 </div></header>
@@ -76,6 +76,42 @@ Every version&#39;s demos are kept at
 <code>https://pablo-mayrgundter.github.io/portal/v/&lt;version&gt;/</code>; the ones before
 0.6.8 are reconstructions built from that version&#39;s last commit. The
 package is pre-1.0: pin an exact version.</p>
+<h2 id="070-packed-batches-wire-3-2026-12-02">0.7.0: Packed batches, wire 3 (2026-12-02)</h2>
+<ul>
+<li><strong>Protocol:</strong> wire 3. A frame&#39;s batch crosses as one ArrayBuffer,
+transferred (<code>{ type: &#39;netgl:packed&#39;, ... }</code>): opcodes, handles and
+numbers in typed arrays (NaN, ±Infinity and -0 exact), the data of
+small typed arrays inline at aligned offsets, larger uploads and
+ArrayBuffer / ImageData arguments in buffers of their own, also
+transferred, and strings in a table interned across frames, so a
+method or uniform name costs a word after its first frame. Frame-ends,
+and calls with an argument it has no packed form for, ride along as
+objects in their place; an <code>ImageBitmap</code> call still goes at once, alone.
+The recorder writes each call straight into the batch (the session&#39;s
+new <code>pack</code> sink), with no call object; the receiver unpacks it into the
+calls wire 2 carries, so frame buffering, re-runs, deferred deletes and
+the replay are unchanged. DESIGN.md,
+<a href="https://github.com/pablo-mayrgundter/portal/blob/main/packages/portal-netgl/DESIGN.md#packed-batches-wire-3">Packed batches</a>.</li>
+<li><strong>Compatibility:</strong> agreed in the ready handshake, as wire 2 was: a 0.7
+guest offers 3 and sends a 0.6 host (which acks 2) batches of call
+objects as before; a 0.7 host reads a 0.6 guest&#39;s batches and a 0.5
+guest&#39;s calls. Default 3 where both sides speak it; <code>wire: 2</code> (or 1) on
+<code>makeNetGLGuestContext</code> or <code>makeNetGLHostReceiver</code> holds either side
+lower. <code>wire.bytes</code> on both counts the packed bytes.
+<code>makeNetGLPacker</code>, <code>makeNetGLUnpacker</code> and <code>isNetGLPackedBatch</code> are
+exported for other transports. No other API changes.</li>
+<li><strong>Measured</strong> (a Cesium-shaped frame: 247 draws, ~3,200 calls, a
+256 × 256 tile): in node, a structured clone of the wire-2 batch took
+5.3 ms against 0.02 ms for the packed one, 553 KB and 994 transferables
+against 362 KB and 2, and the whole round trip (record, post, unpack,
+drain) went from ~9 ms to ~3 ms; across a cross-site iframe in headless
+Chromium the guest&#39;s <code>postMessage</code> went from 3.7 ms to 0.4 ms and the
+host&#39;s deserialisation from 2.4 ms to under 0.1 ms.
+<code>npx vitest bench --run packages/portal-netgl/bench</code>.</li>
+<li><strong>Built for:</strong> celestiary&#39;s Cesium on its cross-origin guest page, which
+spent about 5.4 ms in the guest&#39;s <code>postMessage</code> and 6.1 ms on the host
+every frame on an Apple M2.</li>
+</ul>
 <h2 id="0612-a-guests-objects-read-by-the-host-2026-12-01">0.6.12: A guest&#39;s objects, read by the host (2026-12-01)</h2>
 <ul>
 <li><strong>Host:</strong> <code>replay.handleOf(id)</code> answers the host&#39;s object for one of the
@@ -385,7 +421,7 @@ proxy and a share proxy for social previews
 </ul>
 
 </main>
-<footer>Built from <a href="https://github.com/pablo-mayrgundter/portal/tree/main/docs/rfcs/responses">docs/rfcs/responses</a> at portal-netgl 0.6.12. Each release keeps a snapshot of these pages and the demos under <code>v/&lt;version&gt;/</code>; the pulldown in the header switches between them.</footer>
+<footer>Built from <a href="https://github.com/pablo-mayrgundter/portal/tree/main/docs/rfcs/responses">docs/rfcs/responses</a> at portal-netgl 0.7.0. Each release keeps a snapshot of these pages and the demos under <code>v/&lt;version&gt;/</code>; the pulldown in the header switches between them.</footer>
 <script>
 (function () {
   var sel = document.getElementById('version-select'); if (!sel) return;

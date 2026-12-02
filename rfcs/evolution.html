@@ -59,7 +59,7 @@ footer { max-width: 1120px; margin: 0 auto; padding: 20px 16px 40px; font-size: 
   <nav class="pages" aria-label="Pages"><a href="../">Summary</a><a href="../changelog.html">Changelog</a><a href="index.html" aria-current="page">RFCs</a></nav>
   <a class="demos" href="../three/" target="_blank" rel="noopener" title="The demos, in a new tab">Demos <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>
   <div class="right">
-    <span class="version" id="version-wrap"><select id="version-select" data-version="0.6.12" data-here="latest" data-snapshots-root="/portal/" aria-label="Version"><option value="latest" selected>latest · 0.6.12</option></select></span>
+    <span class="version" id="version-wrap"><select id="version-select" data-version="0.7.0" data-here="latest" data-snapshots-root="/portal/" aria-label="Version"><option value="latest" selected>latest · 0.7.0</option></select></span>
     <a href="https://github.com/pablo-mayrgundter/portal">GitHub</a>
   </div>
 </div></header>
@@ -220,6 +220,14 @@ Cesium demo is asked for them (<code>?imagery=osm</code>).</p>
 <td><a href="https://pablo-mayrgundter.github.io/portal/v/0.6.7/"><code>v/0.6.7/</code></a></td>
 </tr>
 <tr>
+<td>0.7.0</td>
+<td>2026-12-02</td>
+<td></td>
+<td><strong>Packed batches, wire 3.</strong> A frame&#39;s batch crosses as one transferred ArrayBuffer, written as the calls are recorded, with strings interned across frames: a Cesium frame&#39;s <code>postMessage</code> from 3.7 ms to 0.4 ms, the host&#39;s deserialisation from 2.4 ms to under 0.1, across a cross-site iframe. Negotiated; 0.6 peers keep wire 2.</td>
+<td></td>
+<td><a href="https://pablo-mayrgundter.github.io/portal/v/0.7.0/"><code>v/0.7.0/</code></a></td>
+</tr>
+<tr>
 <td>0.6.12</td>
 <td>2026-12-01</td>
 <td><code>0c598db</code></td>
@@ -274,6 +282,7 @@ one or two of six axes, and the axes are the protocol.</p>
 <th>0.4</th>
 <th>0.5</th>
 <th>0.6.x</th>
+<th>0.7</th>
 </tr>
 </thead>
 <tbody><tr>
@@ -285,6 +294,7 @@ one or two of six axes, and the axes are the protocol.</p>
 <td></td>
 <td></td>
 <td>one batch per frame, sliced uploads, transferred buffers (0.6.0)</td>
+<td>one packed, transferred buffer per frame; strings interned (0.7.0)</td>
 </tr>
 <tr>
 <td><strong>Whose state the guest&#39;s is</strong></td>
@@ -295,6 +305,7 @@ one or two of six axes, and the axes are the protocol.</p>
 <td>deferred across sub-frames</td>
 <td></td>
 <td>the shadow stops drawing (0.6.2), and draws when asked (0.6.11)</td>
+<td></td>
 </tr>
 <tr>
 <td><strong>What the host may override</strong></td>
@@ -305,6 +316,7 @@ one or two of six axes, and the axes are the protocol.</p>
 <td><code>clear: &#39;none&#39;</code></td>
 <td></td>
 <td>viewport map (0.6.5), parts to their own targets (0.6.8)</td>
+<td></td>
 </tr>
 <tr>
 <td><strong>How two scenes compose</strong></td>
@@ -315,6 +327,7 @@ one or two of six axes, and the axes are the protocol.</p>
 <td>inside the host&#39;s pass, per frustum</td>
 <td>an overlay in the host&#39;s clip space</td>
 <td>the host reads a guest&#39;s object (0.6.12)</td>
+<td></td>
 </tr>
 <tr>
 <td><strong>What happens when a frame is late</strong></td>
@@ -325,6 +338,7 @@ one or two of six axes, and the axes are the protocol.</p>
 <td></td>
 <td>one view in flight; <code>canRerun</code></td>
 <td>redraw folding (0.6.1); reprojection and <code>viewId</code> (0.6.3, 0.6.4, 0.6.7); deletes deferred, any frame re-run (0.6.9); named screen targets and the guest&#39;s own projection (0.6.10)</td>
+<td></td>
 </tr>
 <tr>
 <td><strong>Who is talking</strong></td>
@@ -335,6 +349,7 @@ one or two of six axes, and the axes are the protocol.</p>
 <td></td>
 <td><code>layer:view</code>, <code>hello-ack</code>, <code>invalidate</code>; origins pinned both ways</td>
 <td>the port negotiated (0.6.0); <code>part</code> on the frame-end (0.6.8)</td>
+<td>wire 3 negotiated (0.7.0)</td>
 </tr>
 </tbody></table>
 <p>Three moves explain most of it:</p>
@@ -382,7 +397,7 @@ so in <code>history.json</code>.</li>
 </ul>
 
 </main>
-<footer>Built from <a href="https://github.com/pablo-mayrgundter/portal/tree/main/docs/rfcs/responses">docs/rfcs/responses</a> at portal-netgl 0.6.12. Each release keeps a snapshot of these pages and the demos under <code>v/&lt;version&gt;/</code>; the pulldown in the header switches between them.</footer>
+<footer>Built from <a href="https://github.com/pablo-mayrgundter/portal/tree/main/docs/rfcs/responses">docs/rfcs/responses</a> at portal-netgl 0.7.0. Each release keeps a snapshot of these pages and the demos under <code>v/&lt;version&gt;/</code>; the pulldown in the header switches between them.</footer>
 <script>
 (function () {
   var sel = document.getElementById('version-select'); if (!sel) return;
