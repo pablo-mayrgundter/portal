@@ -136,6 +136,65 @@ describe('makeNetGLHostReceiver', () => {
     expect(host.drainedViews).toEqual([3, 3, 3])
   })
 
+  it('holds a part that says more follow until the view\'s last part, so a drain takes all or none', () => {
+    // Cesium's day frame and its night lights: two frame-ends that can
+    // arrive in two messages, with a drain between them.
+    const { gl, calls } = makeMockGl()
+    const { transport, deliver } = makeTransport()
+    const ends: string[] = []
+    const host = makeNetGLHostReceiver({
+      gl,
+      transport,
+      beforeFrame: (end) => calls.push(`frame:${end.viewId}:${end.part ?? 'main'}`)
+    })
+    host.onFrame((end) => ends.push(end.part ?? 'main'))
+    deliver({ name: 'clear', args: [0x4000] })
+    deliver({ type: 'netgl:frame-end', viewId: 1 })
+    deliver({ name: 'drawArrays', args: [4, 0, 3] })
+    deliver({ type: 'netgl:frame-end', viewId: 1, part: 'lights' })
+    expect(host.drain()).toBe(true)
+    // View 2's day part: held, so the drain re-runs view 1, both parts.
+    deliver({ name: 'clear', args: [0x4000] })
+    deliver({ type: 'netgl:frame-end', viewId: 2, continues: true })
+    calls.length = 0
+    expect(host.drain()).toBe(true)
+    expect(calls).toEqual(['frame:1:main', 'clear', 'frame:1:lights', 'drawArrays'])
+    expect(host.drainedViews).toEqual([1, 1])
+    // The listeners hear each part as it arrives.
+    expect(ends).toEqual(['main', 'lights', 'main'])
+    deliver({ name: 'drawArrays', args: [4, 0, 6] })
+    deliver({ type: 'netgl:frame-end', viewId: 2, part: 'lights' })
+    calls.length = 0
+    expect(host.drain()).toBe(true)
+    expect(calls).toEqual(['frame:2:main', 'clear', 'frame:2:lights', 'drawArrays'])
+    expect(host.drainedViews).toEqual([2, 2])
+    // And a re-run re-runs both.
+    calls.length = 0
+    expect(host.drain()).toBe(true)
+    expect(calls).toEqual(['frame:2:main', 'clear', 'frame:2:lights', 'drawArrays'])
+  })
+
+  it('keeps the frame marks right when held parts join frames already pending', () => {
+    const { gl, calls } = makeMockGl()
+    const { transport, deliver } = makeTransport()
+    const host = makeNetGLHostReceiver({
+      gl,
+      transport,
+      beforeFrame: (end) => calls.push(`frame:${end.viewId}:${end.part ?? 'main'}`)
+    })
+    deliver({ name: 'clear', args: [0x4000] })
+    deliver({ type: 'netgl:frame-end', viewId: 1 })
+    deliver({ name: 'viewport', args: [0, 0, 1, 1] })
+    deliver({ type: 'netgl:frame-end', viewId: 2, continues: true })
+    deliver({ name: 'scissor', args: [0, 0, 1, 1] })
+    deliver({ type: 'netgl:frame-end', viewId: 2, part: 'a', continues: true })
+    deliver({ name: 'drawArrays', args: [4, 0, 3] })
+    deliver({ type: 'netgl:frame-end', viewId: 2, part: 'b' })
+    expect(host.drain()).toBe(true)
+    expect(calls).toEqual(['frame:1:main', 'clear', 'frame:2:main', 'viewport', 'frame:2:a', 'scissor', 'frame:2:b', 'drawArrays'])
+    expect(host.drainedViews).toEqual([1, 2, 2, 2])
+  })
+
   it('re-runs a frame that deleted an object: the delete waits for the next new frame (the black door)', () => {
     // The Cesium black-door bug: frame 1 creates, uses and deletes a
     // scratch framebuffer. Run at once, the delete left a re-run binding

@@ -207,6 +207,11 @@ export type NetGLEndFrameOptions = {
    */
   part?: string
   /**
+   * More parts of this view follow (`NetGLFrameEnd.continues`): the host
+   * drains this frame only with the next frame-end that doesn't say so.
+   */
+  continues?: boolean
+  /**
    * The framebuffers that stand for the screen in this frame, as the
    * guest's own handles (`NetGLFrameEnd.screenTargets`). Ones the recorder
    * never saw are left out.
@@ -243,6 +248,7 @@ const frameEndOf = (options: Omit<NetGLEndFrameOptions, 'checkpoint'>, idOf: (h:
   const frameEnd: NetGLFrameEnd = { type: 'netgl:frame-end' }
   if (typeof options.viewId === 'number') frameEnd.viewId = options.viewId
   if (typeof options.part === 'string') frameEnd.part = options.part
+  if (options.continues === true) frameEnd.continues = true
   if (options.screenTargets) {
     const ids: number[] = []
     for (const t of options.screenTargets) {
