@@ -194,8 +194,9 @@ object. A frame's deletes wait for the next drain with a new frame, so its
 objects exist for a re-run; their implicit unbinds happen in place
 (`receiver.pendingDeletes` counts the held ones). `receiver.wire` reports what the
 guest negotiated (`version`, `port`: `'none' | 'offered' | 'open'`) and
-counts messages, items and batches; `wire: 1` or `messageChannel: false`
-in the config turn batching or the port off.
+counts messages, items, batches and (wire 3) the packed bytes; `wire: 2`
+keeps batches as call objects, `wire: 1` turns batching off, and
+`messageChannel: false` the port.
 
 **Reading a guest's objects** (0.6.12). Every object the guest makes is
 replayed into your context, so a host can read one itself, in its own pass:
@@ -248,6 +249,10 @@ three.js overlay guest) and a host on `makeNetGLHostReceiver` (or
 `attachNetGLDeckLayer`) negotiate it in the ready handshake, and either
 end talks to a 0.5 peer as 0.5 did. The host hands its port only to an
 exact origin, so a sandboxed (`'null'`) guest batches over the window.
+Since 0.7 that message is one packed ArrayBuffer, transferred (wire 3,
+below): for a Cesium frame of ~3,000 calls the guest's `postMessage`
+went from ~3.7 ms to ~0.4 ms and the host's deserialisation from ~2.4 ms
+to under 0.1 ms in headless Chromium across a cross-site iframe.
 
 ## `attachNetGLDeckLayer` — deck.gl / luma.gl host
 
@@ -566,8 +571,8 @@ trimmed for a host like Cesium: DESIGN.md, [sub-frames](./DESIGN.md#sub-frames).
 
 ## Protocol
 
-NetGL is two streams over a single transport (or, in wire 2, the stream
-over a MessageChannel the host hands the guest):
+NetGL is two streams over a single transport (or, in wires 2 and 3, the
+stream over a MessageChannel the host hands the guest):
 
 - **Calls** (sender → receiver): `NetGLCall { name, args, returnId? }`
   for every GL call, plus `NetGLFrameEnd { type: 'netgl:frame-end',
@@ -626,6 +631,17 @@ and per frame-end. Wire 2 (0.6):
   (the three.js overlay guest) the host's control comes over the port as
   well: use it only if your app listens through `guest.transport`.
   `makeNetGLGuestContext({ messageChannel, wire })` sets both.
+- **Wire 3** (0.7): the guest says `wire: 3`, and a host that acks 3 gets
+  each batch as `{ type: 'netgl:packed', ... }`: the frame's calls in one
+  ArrayBuffer (opcodes and numbers in typed arrays, small uploads inline,
+  strings in a table interned across frames), with large uploads in
+  buffers of their own, all transferred. The recorder writes calls
+  straight into it as they're made. The receiver unpacks it into the same
+  calls, so nothing else on the host changes. A 0.7 guest sends a 0.6
+  host (ack 2) call-object batches, and a 0.7 host reads 0.6 and 0.5
+  guests. `makeNetGLPacker` / `makeNetGLUnpacker` are exported for other
+  transports. Format and numbers: DESIGN.md, [Packed
+  batches](./DESIGN.md#packed-batches-wire-3).
 - The recorder ships only the elements a call reads (WebGL2's
   source-offset overloads, texture uploads cut by the unpack state,
   `vertexAttrib*v`), and lists its own copies for transfer. Your buffers

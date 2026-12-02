@@ -903,13 +903,17 @@ origin, posting NetGL into an allowed host is dropped by the source check.
 - **Wire 2** (0.6.0): a frame's stream items in one `netgl:batch`, over a
   `MessageChannel` port where the host can hand one out, with only the
   bytes each call reads, and the recorder's copies transferred.
+- **Wire 3** (0.7.0): the batch packed into one transferred ArrayBuffer
+  (`netgl:packed`), written as the calls are recorded, so neither side
+  structured-clones a frame's thousands of call objects. Below, [Packed
+  batches](#packed-batches-wire-3).
 
 Negotiation rides the existing ready handshake, so mixed versions
 negotiate down and nothing new is needed to start:
 
 | guest → host | host → guest |
 |---|---|
-| `netgl:ready {anchor, background, wire: 2, port: 'stream' \| 'all', seq, session}` | `netgl:ready-ack {wire: min(2, guest's), seq, port?}` (the port transferred) |
+| `netgl:ready {anchor, background, wire: 3, port: 'stream' \| 'all', seq, session}` | `netgl:ready-ack {wire: min(host's, guest's), seq, port?}` (the port transferred) |
 | first port message: `netgl:port {seq, after}` | |
 
 - A guest batches only after an ack that says `wire: 2`. A 0.5 host acks
@@ -917,6 +921,10 @@ negotiate down and nothing new is needed to start:
   guest's per-call messages as before. The same-page link
   (`makeNetGLImmediateLink`) acks without a version, so its calls still
   replay the moment they're recorded: zero lag, no copies.
+- Likewise for 3: a 0.7 guest sends a 0.6 host (which acks 2) batches of
+  call objects, and a 0.7 host reads a 0.6 guest's batches and a 0.5
+  guest's calls. Either side can be held lower with `wire: 2` (or 1) in
+  its config; celestiary pins 2 in places until it moves.
 - `seq` is how many stream items the guest had posted on the window when
   it sent that ready; `session` is random per page load, so a repeated
   announcement (sent before the ack landed) gets an ack without a second
@@ -944,7 +952,8 @@ argument when the call is recorded (`session.snapshot`), as the immediate
 link's closed path clones. The one argument it can't copy is an app's
 `ImageBitmap`, which the app may `close()` right after the upload: that
 call is posted at once, in a batch of its own (the recorder flags it
-`urgent`).
+`urgent`). Wire 3 sends the same items packed (below); its copies go into
+the batch's buffer rather than an ArrayBuffer each.
 
 ### The port
 
@@ -998,6 +1007,132 @@ pixels read from a DOM image) is listed with it, and the guest transfers
 it rather than cloning it. The app's own buffers are never transferred
 (they would be detached under the app); in wire 1 a whole-array argument
 is still cloned at post time, as before.
+
+### Packed batches (wire 3)
+
+**Why.** Wire 2 took the per-message price away; what was left was the
+price per call. A wire-2 batch is an array of `NetGLCall` objects, each
+with an args array, and with `snapshot` on most typed arrays (uniforms)
+copied into an ArrayBuffer of their own and listed for transfer.
+Structured clone walks all of it twice: serialising inside the guest's
+synchronous `postMessage`, deserialising on the host's main thread when
+the message's `data` is first read. In production (celestiary's Cesium on
+its cross-origin guest page, ~247 draws, a few thousand calls a frame) on
+an Apple M2 that was about 5.4 ms in the guest's `postMessage` and 6.1 ms
+on the host (deserialise and decode) every frame, out of a ~27 ms round
+trip, and the guest also built every call object while Cesium rendered.
+
+**The format** (`packed.ts`):
+
+```
+{ type: 'netgl:packed', n, buf, w, f, s0, defs?, lits?, objs?, bufs? }
+buf = [ w × u32 words ][ pad to 8 ][ f × f64 ][ bytes ]
+```
+
+- **Words.** Per item a header word: the low 2 bits say a call, a call
+  with a `returnId` (the next word), or an object item; a call's header
+  also holds its argument count (6 bits) and its method name's string id
+  (24 bits). Each argument then starts with a word whose low 4 bits are a
+  tag and high 28 bits a payload: null, false, true, an integer under
+  2^28 inline, an integer under 2^32 or a negative int32 in the next word,
+  any other number as the next f64 (so NaN, ±Infinity and -0 cross
+  exactly), an interned string's id, a literal string's index, a handle
+  id, a typed array, an ArrayBuffer, an ImageData, or an array of values
+  (nested: `drawBuffers` lists, `clearBuffer` values). `undefined` is
+  null, as the recorder's encoder has always made it.
+- **Bytes.** A typed array of up to 32 KiB (`NETGL_PACK_INLINE_MAX`) is
+  copied into the bytes section at an 8-aligned offset, so the host makes
+  its view in place over the batch's one buffer (the replay's own
+  `{__netgl_typedarray, buffer, offset, length}`); the tag's payload is
+  its kind (the nine the replay knows). A larger one, and any ArrayBuffer
+  or ImageData argument (whose receivers take the whole buffer), is
+  copied into a buffer of its own, in `bufs`, transferred too. A frame is
+  then two transferables (the batch and its tile), where wire 2 had a
+  thousand.
+- **Strings** are interned across batches: `defs` are the ones this batch
+  adds to the table, ids `s0` onwards, so a method or uniform name costs
+  its string once a session and a word from then on. Strings over 256
+  characters (shader sources) and any past the table's cap (65,536) go
+  once each in `lits`, uninterned. The host's table follows the guest's
+  because batches arrive in order and none is lost (postMessage and a
+  port guarantee both). A batch with `s0` 0 starts the table over (a
+  guest that restarted); any other `s0` that isn't the host's table size
+  is refused and reported, and the receiver goes on with the next. A post
+  that throws takes its strings back (`packer.abort`), so the next batch
+  defines them again.
+- **Objects.** What the packer can't hold travels as the object it was,
+  in `objs`, at its place in the stream: frame-ends (one a frame, with
+  their `viewId`, `part`, `screenTargets` and matrices exactly as
+  before), and any call with an argument the replay's encoding has no
+  packed form for (a `BigInt64Array`, a `DataView`, an encoded value of
+  unknown shape, over 63 arguments). An `ImageBitmap` call is `urgent`,
+  as in wire 2: the batch so far is posted, then the call alone as a
+  one-item `netgl:batch` (which a wire-3 host reads), so a bitmap that
+  can't be cloned loses only its own call, not a batch's strings.
+
+**Where it's written.** The recorder session has a `pack` sink: in wire 3
+the guest context sets it to its packer, and each call's arguments, after
+`trimSource`, are written straight into the pools (typed arrays copied as
+`snapshot` would, but into the bytes section rather than an ArrayBuffer
+each), with no `NetGLCall` and no encoded values. A call the sink can't
+take is rolled back and goes the old way, encoded and handed to the
+context, which packs the encoded form (checkpoints and calls the app
+posts take that path too). At the frame-end the pools are copied into one
+exactly sized buffer and posted with `[buf, ...bufs]` as its transfer
+list; the pools are kept for the next frame.
+
+**On the host** the receiver unpacks a packed batch into the same items
+wire 2 delivers (calls whose typed arrays are views into `buf`, objects
+as they were), and hands each to the code a lone item goes to: frame
+buffering, re-runs, deferred deletes and the replay don't change. It's
+one pass over the words, making the call objects the replay reads, in
+place of structured clone's deserialisation of them.
+
+**Measured.** In node (`npx vitest bench --run packages/portal-netgl/bench`;
+`bench/cesium-like-frame.ts`: 247 draws, 3,167 calls and a 70-call
+checkpoint, five 4 KB buffer updates and a 256 × 256 RGBA tile a frame,
+recorded through the guest context on a no-op shadow), medians per frame,
+two runs each on a shared 4-core machine:
+
+| | wire 2 | wire 3 |
+|---|---|---|
+| guest: record (+ pack) | 1.77–1.85 ms | 1.43–1.60 ms |
+| guest: `postMessage` on a MessageChannel (serialise) | 2.2–2.3 ms | 0.01 ms |
+| `structuredClone` with the transfer list (both halves) | 5.3–5.4 ms | 0.02 ms |
+| host: handle the message (wire 3: unpack) | 0.11–0.13 ms | 0.24–0.26 ms |
+| host: drain into a no-op GL (decode, the same code) | 0.78–0.84 ms | 0.55–0.60 ms |
+| serialised size | 553 KB | 362 KB |
+| transferables | 994 | 2 |
+| round trip under `bench` (record, clone, unpack, drain), mean | 8.7–9.4 ms | 2.6–3.3 ms |
+
+Of the guest's record time, ~0.95 ms is the recorder itself (the Proxy,
+the trackers, the scene's own JavaScript); packing adds ~0.3 ms to that
+where encoding with snapshot added ~0.7 ms.
+
+Across a real boundary: the same frame from a cross-site iframe guest
+(`localhost` in a `127.0.0.1` page, its own renderer process) over the
+port, headless Chromium, 200 frames a run, two runs each; Chromium's
+timers in a page that isn't cross-origin isolated tick at 0.1 ms:
+
+| | wire 2 | wire 3 |
+|---|---|---|
+| guest `postMessage`, median (p90) | 3.7–3.8 ms (4.8–5.5) | 0.4 ms (0.5–0.6) |
+| host deserialisation (`MessageEvent.data`), median (p90) | 2.3–2.5 ms (3.6–4.3) | < 0.1 ms (0.1) |
+| host: handle the message | 0.1 ms | 0.2 ms |
+| host: drain | 0.7 ms | 0.5 ms |
+
+Wire 3's remaining 0.4 ms in `postMessage` is copying the 357 KB into the
+message to the other process: a transferred buffer still moves its bytes
+between processes. On the M2 the wire-2 figures were 5.4 ms and 6.1 ms;
+this check predicts both fall well under a millisecond, to be confirmed
+there once celestiary's guest page and host move to 0.7.0.
+
+**Left as it was.** The host still makes a call object per call (the
+replay reads them, and the receiver keeps frames for re-runs as arrays of
+them); the next step would be a replay that reads the words directly.
+The packed buffer is a new allocation each frame, since a transferred
+buffer can't be reused; a host could send them back. `ImageBitmap` calls
+still go as objects, as they must.
 
 ### Findings (celestiary's orbits in a deck.gl globe, portal #39 Q29)
 
@@ -1733,6 +1868,9 @@ unchanged.
   lists.
 - `packages/portal-netgl/src/messages.ts` — the wire's shapes: calls,
   frame-ends, wire-2 batches and the port opener.
+- `packages/portal-netgl/src/packed.ts` — wire 3: the packer (and the
+  recorder's `pack` sink) and the unpacker; `bench/wire.bench.ts` measures
+  it against wire 2 on `bench/cesium-like-frame.ts`.
 - `packages/portal-netgl/src/replay.ts` — receiver-side replay engine,
   draw-FB tracking, viewport remap + post-bind re-issue.
 - `packages/portal-netgl/src/renderer.ts` — `createNetGLRenderer`:
@@ -1744,10 +1882,11 @@ unchanged.
 - `packages/portal-netgl/src/screen-policy.ts` — host-side stencil /
   blend / clear overrides for screen draws.
 - `packages/portal-netgl/src/guest-context.ts` — framework-agnostic guest
-  core; the guest's side of wire 2 (queue, batches, the port).
+  core; the guest's side of wires 2 and 3 (queue or packer, batches, the
+  port).
 - `packages/portal-netgl/src/host-receiver.ts` — host frame buffering +
-  drain; the host's side of wire 2 (the port offer, ordering across the
-  switch).
+  drain; the host's side of wires 2 and 3 (the port offer, ordering across
+  the switch, unpacking).
 - `packages/portal-netgl/src/deferred-deletes.ts` — the deletes the
   receiver holds back, and the unbinds it emits in their place (0.6.9).
 - `packages/portal-netgl/src/frameworks/cesium.ts` — Cesium shim.

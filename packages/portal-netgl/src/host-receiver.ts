@@ -47,6 +47,12 @@
 // over it. A port is only ever handed to the transport's pinned origin, and
 // its messages need no origin check after that.
 //
+// Wire 3 (DESIGN.md, "Wire protocol", wire 3): a guest that says `wire: 3`
+// gets `wire: 3` and sends each batch packed into one ArrayBuffer
+// (`netgl:packed`, `packed.ts`), which the receiver unpacks into the same
+// items, so again nothing below changes. `netgl:batch` (a wire-3 guest's
+// urgent calls) and per-call messages are still read.
+//
 // After `drain()` the GL context holds guest state; the host must reset its
 // own framework's state cache (three: `renderer.resetState()`).
 
@@ -57,11 +63,13 @@ import {
   isNetGLFrameEnd,
   type NetGLCall,
   type NetGLFrameEnd,
-  type NetGLPortOpenMessage
+  type NetGLPortOpenMessage,
+  type NetGLStreamItem
 } from './messages'
 import type { NetGLReadyAckMessage, NetGLReadyMessage } from './guest-context'
 import type { NetGLTransport } from './renderer'
 import { makeDeleteDeferral } from './deferred-deletes'
+import { isNetGLPackedBatch, makeNetGLUnpacker } from './packed'
 import { makeNetGLReplay, type NetGLReplay, type NetGLReplayConfig, type NetGLViewportRemap } from './replay'
 
 // Skipped when re-running a stale frame: the data is already resident.
@@ -105,13 +113,15 @@ export type NetGLHostReceiverConfig = {
   onReady?: (msg: NetGLReadyMessage) => void
   /** Any other inbound message (debug relays, app-level control). */
   onControl?: (msg: unknown) => void
-  /** Replay errors, once per distinct message. Defaults to console.error. */
+  /** Replay errors, and packed batches that fail to unpack, once per distinct message. Defaults to console.error. */
   onError?: (err: unknown) => void
   /**
-   * Highest wire version to accept from a guest. Default 2; 1 acks as a
-   * 0.5 host does, so the guest sends one message per call.
+   * Highest wire version to accept from a guest. Default 3 (packed
+   * batches); 2 has a wire-3 guest send batches of call objects, as a 0.6
+   * host does; 1 acks as a 0.5 host does, so the guest sends one message
+   * per call.
    */
-  wire?: 1 | 2
+  wire?: 1 | 2 | 3
   /**
    * Offer a wire-2 guest a MessageChannel port. Default true, but only
    * when the transport posts to an exact origin (`outputOrigin`, as
@@ -185,7 +195,7 @@ export type NetGLReceiverReprojectConfig = {
 
 /** The wire the receiver and its guest agreed on. */
 export type NetGLHostWire = {
-  /** 2 once a guest has announced `wire: 2`; else 1. */
+  /** The version agreed with the guest: min(the receiver's, the guest's); 1 before. */
   readonly version: number
   /** `'offered'`: the port went out with the ack; `'open'`: the guest is sending on it. */
   readonly port: 'none' | 'offered' | 'open'
@@ -195,6 +205,8 @@ export type NetGLHostWire = {
   readonly messages: number
   readonly items: number
   readonly batches: number
+  /** Bytes of the packed batches received (wire 3): their buffers and their own payloads'. */
+  readonly bytes: number
 }
 
 export type NetGLHostReceiver = {
@@ -254,6 +266,13 @@ export const makeNetGLHostReceiver = (config: NetGLHostReceiverConfig): NetGLHos
   const frameView = reprojectConfig?.frameView ?? ((end: NetGLFrameEnd) => (typeof end.viewId === 'number' ? end.viewId : null))
   const onError = config.onError ?? ((err: unknown) => console.error('[netgl-host] replay error:', err))
   const seenErrors = new Set<string>()
+  const report = (err: unknown): void => {
+    const key = err instanceof Error ? err.message : String(err)
+    if (!seenErrors.has(key)) {
+      seenErrors.add(key)
+      onError(err)
+    }
+  }
 
   let ready: NetGLReadyMessage | null = null
   let inFlight: NetGLCall[] = []
@@ -284,6 +303,9 @@ export const makeNetGLHostReceiver = (config: NetGLHostReceiverConfig): NetGLHos
   let messages = 0
   let items = 0
   let batches = 0
+  let bytes = 0
+  // Wire 3's string table, which follows the guest's.
+  const unpacker = makeNetGLUnpacker()
 
   // The port, and the window count it waits for (see NetGLPortOpenMessage).
   let port: MessagePort | null = null
@@ -344,7 +366,7 @@ export const makeNetGLHostReceiver = (config: NetGLHostReceiverConfig): NetGLHos
     const wire = Math.min(maxWire, typeof msg.wire === 'number' ? msg.wire : 1)
     const ack: NetGLReadyAckMessage = wire >= 2 ? { type: 'netgl:ready-ack', wire } : { type: 'netgl:ready-ack' }
     if (wire >= 2) {
-      version = 2
+      version = wire
       if (typeof msg.seq === 'number') ack.seq = msg.seq
     }
     // A port per guest page load: a repeated announcement (sent before our
@@ -383,6 +405,20 @@ export const makeNetGLHostReceiver = (config: NetGLHostReceiverConfig): NetGLHos
       for (const m of msg.batch) item(m)
       return
     }
+    if (isNetGLPackedBatch(msg)) {
+      batches += 1
+      bytes += msg.buf.byteLength
+      for (const b of msg.bufs ?? []) bytes += b.byteLength
+      let unpacked: NetGLStreamItem[]
+      try {
+        unpacked = unpacker.unpack(msg)
+      } catch (err) {
+        report(err)
+        return
+      }
+      for (const m of unpacked) item(m)
+      return
+    }
     const typed = msg as { type?: unknown }
     if (typed.type === 'netgl:ready') {
       // Always ack (the guest re-announces until it hears one).
@@ -393,7 +429,13 @@ export const makeNetGLHostReceiver = (config: NetGLHostReceiverConfig): NetGLHos
   }
 
   const countItems = (msg: unknown): number =>
-    isNetGLCall(msg) || isNetGLFrameEnd(msg) ? 1 : isNetGLBatch(msg) ? msg.batch.length : 0
+    isNetGLCall(msg) || isNetGLFrameEnd(msg)
+      ? 1
+      : isNetGLBatch(msg)
+        ? msg.batch.length
+        : isNetGLPackedBatch(msg)
+          ? msg.n
+          : 0
 
   const drainHeld = (): void => {
     if (held.length === 0 || windowItems < needWindowItems) return
@@ -448,11 +490,7 @@ export const makeNetGLHostReceiver = (config: NetGLHostReceiverConfig): NetGLHos
     try {
       replay(call)
     } catch (err) {
-      const key = err instanceof Error ? err.message : String(err)
-      if (!seenErrors.has(key)) {
-        seenErrors.add(key)
-        onError(err)
-      }
+      report(err)
     }
   }
 
@@ -534,6 +572,9 @@ export const makeNetGLHostReceiver = (config: NetGLHostReceiverConfig): NetGLHos
       },
       get batches() {
         return batches
+      },
+      get bytes() {
+        return bytes
       }
     },
     onFrame(listener) {

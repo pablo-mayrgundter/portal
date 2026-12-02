@@ -334,9 +334,10 @@ const queuedPair = (strip = false) => {
     }
   }
   const unTag = (m: unknown): unknown => {
-    const t = m as { type?: string; batch?: unknown[]; viewId?: unknown }
+    const t = m as { type?: string; batch?: unknown[]; objs?: unknown[]; viewId?: unknown }
     if (t?.type === 'netgl:frame-end') return { type: 'netgl:frame-end' }
     if (t?.type === 'netgl:batch') return { ...t, batch: t.batch!.map(unTag) }
+    if (t?.type === 'netgl:packed' && t.objs) return { ...t, objs: t.objs.map(unTag) }
     return m
   }
   const deliver = (q: unknown[], ls: Set<(m: unknown) => void>) => {

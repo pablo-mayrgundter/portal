@@ -13,6 +13,7 @@
 
 import type { NetGLCall, NetGLEncodedValue } from './messages'
 import { captureCheckpoint, makeBindingTracker, makeScalarStateTracker } from './checkpoint'
+import type { NetGLPackSink } from './packed'
 
 // Pure state queries — three calls these, the shadow answers, no wire
 // traffic. The receiver doesn't need to know what three asked.
@@ -398,6 +399,14 @@ export type NetGLRecorderSession = {
    */
   shadowDraws: boolean
   /**
+   * Wire 3: where each call is written directly, before it's encoded
+   * (`packed.ts`). A call the sink takes isn't posted; one it refuses (an
+   * argument it can't pack, such as an `ImageBitmap`) is encoded and
+   * posted as before. Null (the default): every call is posted. The sink
+   * copies what it takes, so it implies `snapshot` for those calls.
+   */
+  pack: NetGLPackSink | null
+  /**
    * Post a state checkpoint: the calls that re-establish the shadow's
    * current GL state on the receiver. Call at every frame boundary (after
    * the frame-end marker) so each replayed batch starts from the guest's
@@ -477,6 +486,7 @@ export const makeNetGLRecorderSession = (
   const state = (options.scalarState ?? 'tracked') === 'tracked' ? makeScalarStateTracker(shadow) : undefined
   let checkpointDeferred = false
   let snapshot = false
+  let pack: NetGLPackSink | null = null
   let shadowDraws = options.shadowDraws ?? true
   // Per call: the buffers the encoder made (transferable), and whether an
   // argument is an app object that must be serialised now.
@@ -707,10 +717,13 @@ export const makeNetGLRecorderSession = (
           handleToId.set(result as object, returnId)
         }
 
+        if (methodName === 'pixelStorei') observeUnpack(args)
+        const trimmed = trimSource(methodName, args, TEX_EXTENT[methodName] ? unpackState() ?? undefined : undefined)
+        // Wire 3: written straight into the batch, no call object.
+        if (pack !== null && pack.call(methodName, trimmed, returnId, handleToId)) return result
         owned = []
         urgent = false
-        if (methodName === 'pixelStorei') observeUnpack(args)
-        const encodedArgs = trimSource(methodName, args, TEX_EXTENT[methodName] ? unpackState() ?? undefined : undefined).map(encodeArg)
+        const encodedArgs = trimmed.map(encodeArg)
         const call: NetGLCall = returnId === undefined
           ? { name: methodName, args: encodedArgs }
           : { name: methodName, args: encodedArgs, returnId }
@@ -748,6 +761,12 @@ export const makeNetGLRecorderSession = (
     },
     set snapshot(on: boolean) {
       snapshot = on
+    },
+    get pack() {
+      return pack
+    },
+    set pack(sink: NetGLPackSink | null) {
+      pack = sink
     },
     get shadowDraws() {
       return shadowDraws
