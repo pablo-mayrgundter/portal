@@ -287,6 +287,8 @@ export const makeNetGLHostReceiver = (config: NetGLHostReceiverConfig): NetGLHos
   // drawn for.
   type FrameMark = { at: number; viewId: number | null; end: NetGLFrameEnd }
   let pendingMarks: FrameMark[] = []
+  // A view's parts held until its last arrives (NetGLFrameEnd.continues).
+  let open: { calls: NetGLCall[]; marks: FrameMark[] } | null = null
   let lastMarks: FrameMark[] = []
   let drainedViews: Array<number | null> = []
   const frameListeners = new Set<(end: NetGLFrameEnd) => void>()
@@ -330,11 +332,28 @@ export const makeNetGLHostReceiver = (config: NetGLHostReceiverConfig): NetGLHos
     if (isNetGLFrameEnd(msg)) {
       // Before the listeners: the host's own bookkeeping (a view in
       // flight) is still as it was when the frame was drawn.
-      const mark: FrameMark = { at: pending ? pending.length : 0, viewId: frameView(msg), end: msg }
-      if (pending) pending.push(...inFlight)
-      else pending = inFlight
-      pendingMarks.push(mark)
+      const mark: FrameMark = { at: 0, viewId: frameView(msg), end: msg }
+      let calls = inFlight
+      let marks = [mark]
       inFlight = []
+      if (open) {
+        // The view's earlier parts, held for this one (NetGLFrameEnd.continues).
+        mark.at = open.calls.length
+        open.calls.push(...calls)
+        open.marks.push(mark)
+        calls = open.calls
+        marks = open.marks
+        open = null
+      }
+      if (msg.continues === true) {
+        open = { calls, marks }
+      } else {
+        const base = pending ? pending.length : 0
+        for (const m of marks) m.at += base
+        if (pending) pending.push(...calls)
+        else pending = calls
+        pendingMarks.push(...marks)
+      }
       for (const l of frameListeners) l(msg)
       return true
     }

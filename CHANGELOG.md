@@ -13,6 +13,21 @@ Every version's demos are kept at
 0.6.8 are reconstructions built from that version's last commit. The
 package is pre-1.0: pin an exact version.
 
+## 0.7.1: A view's parts drain together (2026-12-02)
+
+- **Protocol:** a frame-end can say more parts of its view follow
+  (`continues: true`; `endFrame({ continues: true })` on the guest
+  context). The receiver holds such frames until the view's last part
+  arrives and makes them pending together, so `drain()` takes all of a
+  view's parts or none, and a re-run re-runs them all. Before, a host
+  that drains without waiting for the guest could take a view's day frame
+  in one drain and its second part in the next, and re-run the second
+  alone over a stale first. DESIGN.md,
+  [Parts](./packages/portal-netgl/DESIGN.md#parts-several-draws-for-one-view).
+- **Compatibility:** an optional field; an older receiver ignores it and
+  drains as before, and a guest that never sets it is unaffected. No
+  other API changes.
+
 ## 0.7.0: Packed batches, wire 3 (2026-12-02)
 
 - **Protocol:** wire 3. A frame's batch crosses as one ArrayBuffer,

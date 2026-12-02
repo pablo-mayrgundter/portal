@@ -185,6 +185,12 @@ const receiver = makeNetGLHostReceiver({
 })
 ```
 
+A guest whose host may drain between two parts (a host that never waits)
+says more parts follow on all but the last: `endFrame({ viewId,
+continues: true })`, then `endFrame({ viewId, part: 'lights' })`. The
+receiver holds the first until the last arrives, so a drain takes the
+view's parts together or not at all (0.7.1).
+
 `receiver.onFrame(cb)` calls back when a guest frame completes (for hosts
 that render on demand), `receiver.post(msg)` sends the guest a control
 message, and `receiver.canRerun` says whether `drain()` would re-run the

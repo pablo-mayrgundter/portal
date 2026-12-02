@@ -280,6 +280,21 @@ fresh one's would. `drain()` stays atomic: the host's own work between
 the parts (the decode of the day frame) comes after, reading each part's
 target.
 
+`drain()` takes whatever has completed, though, and a view's parts are
+frame-ends of their own: a host that drains on its own clock (never waiting
+for the guest) can take a view's first part in one drain and its second in
+the next. A re-run then re-runs the second alone, over whatever the first
+target held, and each part's correction comes from a different view.
+Celestiary's Cesium layer, never waiting for the guest page, froze the
+ground and then jumped at night this way. Since 0.7.1 a guest says more
+parts follow (`endFrame({ part, continues: true })`, the frame-end's
+`continues`), and the receiver holds those frames until the view's last
+part arrives, then makes them pending together: a drain takes all of a
+view's parts or none, and a re-run re-runs them all. The hold is on the
+receiver, so it doesn't depend on the parts crossing in one message (a
+flush between them, an urgent `ImageBitmap` call). An older receiver
+ignores the field and behaves as before.
+
 ## Screen policy
 
 `screen-policy.ts`, via `makeNetGLReplay(gl, { screen })`. Overrides

@@ -68,6 +68,16 @@ export type NetGLFrameEnd = {
    */
   part?: string
   /**
+   * More parts of this view follow (true): the receiver holds this frame
+   * until the frame-end that doesn't say so, and makes them pending
+   * together, so a drain never takes one part of a view without the rest
+   * (a re-run then re-runs them all). A guest that draws a view in parts
+   * whose frame-ends can arrive in separate messages (a flush between
+   * them, an urgent call) sets it on all but the last. Absent: the frame
+   * is complete. An older receiver ignores it.
+   */
+  continues?: boolean
+  /**
    * The guest's framebuffers that stand for the screen in this frame
    * (their recorder handle ids): a guest that draws its scene into targets
    * of its own and copies them to the screen with full-screen quads names
