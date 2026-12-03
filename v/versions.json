@@ -1,6 +1,7 @@
 {
-  "latest": "0.7.1",
+  "latest": "0.7.2",
   "versions": [
+    "0.7.2",
     "0.7.1",
     "0.7.0",
     "0.6.12",
@@ -24,6 +25,22 @@
     "0.0.0-frame-rpc"
   ],
   "meta": {
+    "0.7.2": {
+      "date": "2026-12-03",
+      "label": "Loads from a CDN",
+      "demos": [
+        "three",
+        "iframe",
+        "worker",
+        "netgl",
+        "netgl-celestiary",
+        "netgl-cesium",
+        "netgl-deck",
+        "cesium-guest"
+      ],
+      "docs": true,
+      "reconstructed": false
+    },
     "0.7.1": {
       "date": "2026-12-02",
       "label": "A view's parts drain together",
@@ -346,5 +363,5 @@
       "layout": "demo-root"
     }
   },
-  "updated": "2026-12-02T18:13:57.568Z"
+  "updated": "2026-12-03T00:35:47.603Z"
 }
