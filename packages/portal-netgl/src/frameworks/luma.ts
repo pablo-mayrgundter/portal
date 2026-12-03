@@ -40,9 +40,9 @@
 // Neither deck.gl nor luma.gl is imported: the adapter is typed
 // structurally against the members it touches, like the Cesium shim.
 
-import { makeNetGLHostReceiver, type NetGLHostReceiver } from '../host-receiver'
-import { makeNetGLImmediateLink, type NetGLImmediateLink } from '../immediate-link'
-import type { NetGLReadyMessage } from '../guest-context'
+import { makeNetGLHostReceiver, type NetGLHostReceiver } from '../host-receiver.js'
+import { makeNetGLImmediateLink, type NetGLImmediateLink } from '../immediate-link.js'
+import type { NetGLReadyMessage } from '../guest-context.js'
 import {
   isNetGLLayerAnchorsMessage,
   isNetGLLayerHelloMessage,
@@ -58,10 +58,10 @@ import {
   type NetGLLayerView,
   type NetGLLayerViewMessage,
   type NetGLMat4
-} from '../layer-view'
-import type { NetGLTransport } from '../renderer'
-import type { NetGLReplayConfig, NetGLViewportRemap } from '../replay'
-import { isIdentity, reprojection } from '../reproject'
+} from '../layer-view.js'
+import type { NetGLTransport } from '../renderer.js'
+import type { NetGLReplayConfig, NetGLViewportRemap } from '../replay.js'
+import { isIdentity, reprojection } from '../reproject.js'
 
 /** The slice of a luma.gl `WebGLDevice` the adapter uses. */
 export type LumaDeviceLike = {

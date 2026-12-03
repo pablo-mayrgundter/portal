@@ -21,9 +21,9 @@ import gl from 'gl'
 import * as THREE from 'three'
 import { JSDOM } from 'jsdom'
 import url from 'node:url'
-import { makeNetGLGuestContext } from './guest-context'
-import { makeNetGLImmediateLink } from './immediate-link'
-import { isNetGLCall, isNetGLFrameEnd } from './messages'
+import { makeNetGLGuestContext } from './guest-context.js'
+import { makeNetGLImmediateLink } from './immediate-link.js'
+import { isNetGLCall, isNetGLFrameEnd } from './messages.js'
 
 const W = 48
 const H = 48

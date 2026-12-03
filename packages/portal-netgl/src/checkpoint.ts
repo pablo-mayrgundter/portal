@@ -51,7 +51,7 @@
 //   - Indexed transform-feedback buffer bindings and active TF state.
 //   - Query objects in flight.
 
-import type { NetGLCall, NetGLEncodedValue } from './messages'
+import type { NetGLCall, NetGLEncodedValue } from './messages.js'
 
 // GL enums, hardcoded so this module works against any context-shaped
 // object (the shadow is a real context, but tests and workers vary).

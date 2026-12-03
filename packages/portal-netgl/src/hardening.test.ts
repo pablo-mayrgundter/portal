@@ -2,9 +2,9 @@
 // execute, and what the recorder refuses to ship.
 
 import { describe, it, expect } from 'vitest'
-import type { NetGLCall } from './messages'
-import { makeNetGLRecorder } from './recorder'
-import { makeNetGLReplay } from './replay'
+import type { NetGLCall } from './messages.js'
+import { makeNetGLRecorder } from './recorder.js'
+import { makeNetGLReplay } from './replay.js'
 
 const makeMockGl = (): { gl: WebGL2RenderingContext; calls: string[] } => {
   const calls: string[] = []

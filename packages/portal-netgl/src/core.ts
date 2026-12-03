@@ -5,7 +5,7 @@
 // three.js overlay guest (which takes your three's classes as arguments).
 // The main entry adds the helpers that import three itself.
 
-export { makeNetGLProxy, type NetGLProxyConfig } from './proxy'
+export { makeNetGLProxy, type NetGLProxyConfig } from './proxy.js'
 export {
   makeNetGLRecorder,
   makeNetGLRecorderSession,
@@ -16,23 +16,23 @@ export {
   type NetGLUnpackState,
   type NetGLRecorderSession,
   type NetGLRecorderSessionOptions
-} from './recorder'
-export { makeNetGLReplay, type NetGLReplay, type NetGLReplayConfig, type NetGLReprojectStats, type NetGLViewportRemap } from './replay'
+} from './recorder.js'
+export { makeNetGLReplay, type NetGLReplay, type NetGLReplayConfig, type NetGLReprojectStats, type NetGLViewportRemap } from './replay.js'
 export {
   reprojectVertexShader,
   reprojection,
   mat4Invert,
   NETGL_REPROJECT_UNIFORM,
   NETGL_REPROJECT_MAIN
-} from './reproject'
-export type { NetGLScreenPolicy } from './screen-policy'
+} from './reproject.js'
+export type { NetGLScreenPolicy } from './screen-policy.js'
 export {
   captureCheckpoint,
   makeBindingTracker,
   makeScalarStateTracker,
   type BindingTracker,
   type ScalarStateTracker
-} from './checkpoint'
+} from './checkpoint.js'
 export {
   makeNetGLGuestContext,
   type NetGLGuestContext,
@@ -41,19 +41,19 @@ export {
   type NetGLGuestWire,
   type NetGLReadyMessage,
   type NetGLReadyAckMessage
-} from './guest-context'
+} from './guest-context.js'
 export {
   makeNetGLImmediateLink,
   type NetGLImmediateLink,
   type NetGLImmediateLinkConfig
-} from './immediate-link'
+} from './immediate-link.js'
 export {
   makeNetGLHostReceiver,
   type NetGLHostReceiver,
   type NetGLHostReceiverConfig,
   type NetGLReceiverReprojectConfig,
   type NetGLHostWire
-} from './host-receiver'
+} from './host-receiver.js'
 export {
   makeNetGLCesiumGuest,
   cesiumFrameEnd,
@@ -61,8 +61,8 @@ export {
   type NetGLCesiumGuestConfig,
   type CesiumContextOptions,
   type CesiumSceneLike
-} from './frameworks/cesium'
-export type { NetGLTransport } from './renderer'
+} from './frameworks/cesium.js'
+export type { NetGLTransport } from './renderer.js'
 export type {
   NetGLCall,
   NetGLEncodedValue,
@@ -71,8 +71,8 @@ export type {
   NetGLBatch,
   NetGLStreamItem,
   NetGLPortOpenMessage
-} from './messages'
-export { isNetGLCall, isNetGLFrameEnd, isNetGLBatch, NETGL_WIRE_VERSION } from './messages'
+} from './messages.js'
+export { isNetGLCall, isNetGLFrameEnd, isNetGLBatch, NETGL_WIRE_VERSION } from './messages.js'
 export {
   makeNetGLPacker,
   makeNetGLUnpacker,
@@ -83,7 +83,7 @@ export {
   type NetGLPackerOptions,
   type NetGLPackSink,
   type NetGLUnpacker
-} from './packed'
+} from './packed.js'
 export type {
   ColorRGB,
   Mat4,
@@ -91,7 +91,7 @@ export type {
   PortalPose,
   Vec3,
   Viewport
-} from './portal-types'
+} from './portal-types.js'
 export {
   windowTransport,
   iframeTransport,
@@ -102,7 +102,7 @@ export {
   type WindowTransportOptions,
   type IframeTransportOptions,
   type ParentTransportOptions
-} from './window-transport'
+} from './window-transport.js'
 export {
   attachNetGLDeckLayer,
   globeLayerView,
@@ -119,12 +119,12 @@ export {
   type NetGLDeckReprojection,
   type DeckImmediateLayerConfig,
   type DeckReceiverLayerConfig
-} from './frameworks/luma'
+} from './frameworks/luma.js'
 export {
   makeNetGLThreeOverlayGuest,
   type NetGLThreeOverlayGuest,
   type NetGLThreeOverlayGuestConfig
-} from './frameworks/three-overlay'
+} from './frameworks/three-overlay.js'
 export {
   isNetGLLayerViewMessage,
   isNetGLLayerInvalidateMessage,
@@ -146,4 +146,4 @@ export {
   type NetGLLayerView,
   type NetGLLayerViewMessage,
   type NetGLMat4
-} from './layer-view'
+} from './layer-view.js'

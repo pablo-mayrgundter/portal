@@ -5,8 +5,8 @@ import gl from 'gl'
 import * as THREE from 'three'
 import { JSDOM } from 'jsdom'
 import url from 'node:url'
-import { makeNetGLGuestContext } from './guest-context'
-import { makeNetGLImmediateLink } from './immediate-link'
+import { makeNetGLGuestContext } from './guest-context.js'
+import { makeNetGLImmediateLink } from './immediate-link.js'
 
 const makeMockGl = (): { gl: WebGL2RenderingContext; calls: Array<{ name: string; args: unknown[] }> } => {
   const calls: Array<{ name: string; args: unknown[] }> = []

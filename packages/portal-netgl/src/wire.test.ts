@@ -5,10 +5,10 @@
 // switch, transfer lists, and re-runs with batches.
 
 import { describe, it, expect } from 'vitest'
-import { makeNetGLGuestContext, type NetGLGuestContextConfig } from './guest-context'
-import { makeNetGLHostReceiver, type NetGLHostReceiverConfig } from './host-receiver'
-import { makeNetGLImmediateLink } from './immediate-link'
-import type { NetGLTransport } from './renderer'
+import { makeNetGLGuestContext, type NetGLGuestContextConfig } from './guest-context.js'
+import { makeNetGLHostReceiver, type NetGLHostReceiverConfig } from './host-receiver.js'
+import { makeNetGLImmediateLink } from './immediate-link.js'
+import type { NetGLTransport } from './renderer.js'
 
 type Listener = (m: unknown) => void
 

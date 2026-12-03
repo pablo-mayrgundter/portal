@@ -9,10 +9,10 @@
 
 import { describe, it, expect } from 'vitest'
 import gl from 'gl'
-import { makeNetGLHostReceiver, type NetGLReceiverReprojectConfig } from './host-receiver'
-import type { NetGLCall, NetGLEncodedValue, NetGLFrameEnd } from './messages'
-import type { NetGLTransport } from './renderer'
-import { reprojection } from './reproject'
+import { makeNetGLHostReceiver, type NetGLReceiverReprojectConfig } from './host-receiver.js'
+import type { NetGLCall, NetGLEncodedValue, NetGLFrameEnd } from './messages.js'
+import type { NetGLTransport } from './renderer.js'
+import { reprojection } from './reproject.js'
 
 const W = 32
 const H = 32

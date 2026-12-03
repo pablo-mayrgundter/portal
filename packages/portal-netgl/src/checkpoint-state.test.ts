@@ -16,10 +16,10 @@ import gl from 'gl'
 import * as THREE from 'three'
 import { JSDOM } from 'jsdom'
 import url from 'node:url'
-import type { NetGLCall, NetGLEncodedValue } from './messages'
-import { captureCheckpoint, makeBindingTracker } from './checkpoint'
-import { makeNetGLRecorderSession } from './recorder'
-import { makeNetGLReplay } from './replay'
+import type { NetGLCall, NetGLEncodedValue } from './messages.js'
+import { captureCheckpoint, makeBindingTracker } from './checkpoint.js'
+import { makeNetGLRecorderSession } from './recorder.js'
+import { makeNetGLReplay } from './replay.js'
 
 const W = 32
 const H = 32

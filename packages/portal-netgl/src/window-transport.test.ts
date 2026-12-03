@@ -7,7 +7,7 @@ import {
   parentTransport,
   resolveParentOrigin,
   windowTransport
-} from './window-transport'
+} from './window-transport.js'
 
 type Listener = (ev: { data: unknown; origin: string; source: unknown }) => void
 

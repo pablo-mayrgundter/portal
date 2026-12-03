@@ -29,12 +29,12 @@ import {
   type NetGLFrameEnd,
   type NetGLPortOpenMessage,
   type NetGLStreamItem
-} from './messages'
-import type { ColorRGB, PortalAnchor } from './portal-types'
-import { makeNetGLPacker, type NetGLPacker } from './packed'
-import { makeNetGLRecorderSession } from './recorder'
-import type { NetGLTransport } from './renderer'
-import { windowTransport } from './window-transport'
+} from './messages.js'
+import type { ColorRGB, PortalAnchor } from './portal-types.js'
+import { makeNetGLPacker, type NetGLPacker } from './packed.js'
+import { makeNetGLRecorderSession } from './recorder.js'
+import type { NetGLTransport } from './renderer.js'
+import { windowTransport } from './window-transport.js'
 
 /**
  * Outbound handshake: guest announces its anchor + background. Re-sent every

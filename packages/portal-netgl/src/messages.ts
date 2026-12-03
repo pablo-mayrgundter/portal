@@ -1,4 +1,4 @@
-import type { NetGLPackedBatch } from './packed'
+import type { NetGLPackedBatch } from './packed.js'
 
 // Serialised form of a single GL call. Args are encoded such that the wire
 // can carry primitives, GL resource handles (as opaque netglIDs), typed

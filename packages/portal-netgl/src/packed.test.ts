@@ -4,12 +4,12 @@
 // wire 3 replays the same calls as on wire 2.
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
-import type { NetGLCall, NetGLEncodedValue, NetGLStreamItem } from './messages'
-import { isNetGLPackedBatch, makeNetGLPacker, makeNetGLUnpacker, NETGL_PACK_INLINE_MAX, type NetGLPackedBatch } from './packed'
-import { makeNetGLRecorderSession } from './recorder'
-import { makeNetGLGuestContext, type NetGLGuestContextConfig } from './guest-context'
-import { makeNetGLHostReceiver, type NetGLHostReceiverConfig } from './host-receiver'
-import type { NetGLTransport } from './renderer'
+import type { NetGLCall, NetGLEncodedValue, NetGLStreamItem } from './messages.js'
+import { isNetGLPackedBatch, makeNetGLPacker, makeNetGLUnpacker, NETGL_PACK_INLINE_MAX, type NetGLPackedBatch } from './packed.js'
+import { makeNetGLRecorderSession } from './recorder.js'
+import { makeNetGLGuestContext, type NetGLGuestContextConfig } from './guest-context.js'
+import { makeNetGLHostReceiver, type NetGLHostReceiverConfig } from './host-receiver.js'
+import type { NetGLTransport } from './renderer.js'
 
 // --- Helpers --------------------------------------------------------------
 

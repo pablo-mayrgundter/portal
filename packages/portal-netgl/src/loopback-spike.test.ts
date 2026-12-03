@@ -18,9 +18,9 @@ import * as THREE from 'three'
 import { JSDOM } from 'jsdom'
 import url from 'node:url'
 import { createLoopbackPair } from '@portal/portal-iframe'
-import { makeNetGLRecorder } from './recorder'
-import { makeNetGLReplay } from './replay'
-import type { NetGLCall } from './messages'
+import { makeNetGLRecorder } from './recorder.js'
+import { makeNetGLReplay } from './replay.js'
+import type { NetGLCall } from './messages.js'
 
 const W = 64
 const H = 64

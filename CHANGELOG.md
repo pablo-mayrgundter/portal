@@ -13,6 +13,26 @@ Every version's demos are kept at
 0.6.8 are reconstructions built from that version's last commit. The
 package is pre-1.0: pin an exact version.
 
+## 0.7.2: Loads from a CDN (2026-12-03)
+
+- **Packaging:** dist's relative imports name their files (`from
+  './core.js'`, was `from './core'`), so the package loads as native ES
+  modules with no bundler: from jsDelivr or unpkg, through an import map
+  that maps only `three` (for the main entry; `core` imports nothing
+  else). A browser resolves a relative specifier as a URL, so before this
+  every entry failed to load from a CDN and hosts had to bundle it
+  (celestiary's example host vendored `core`). The sources write `.js`, and
+  the build resolves with `NodeNext`, so tsc refuses an import without one;
+  `src/dist-imports.test.ts` builds the package and walks the module graph
+  from each `exports` entry. No API changes.
+- **Demo:** [Cesium guest page](https://pablo-mayrgundter.github.io/portal/cesium-guest/)
+  (`apps/host-cesium-guest/`), a three.js host for celestiary's hosted
+  Cesium page: Earth from another site, painted on demand with one view in
+  flight, late frames corrected to the camera, the credits drawn as data,
+  in the canvas or as an `EffectComposer` pass. The portal-site version of
+  celestiary's example host. The deployed demo answers once the hosted
+  page's allow-list has `https://pablo-mayrgundter.github.io`.
+
 ## 0.7.1: A view's parts drain together (2026-12-02)
 
 - **Protocol:** a frame-end can say more parts of its view follow

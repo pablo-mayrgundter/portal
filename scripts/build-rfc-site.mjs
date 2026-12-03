@@ -248,8 +248,8 @@ ${inline}
 // A page per version from the CHANGELOG: what the version pulldown shows for a version
 // that predates these docs. The section is the CHANGELOG's `## <version>: ...` (or
 // `## Before NetGL ...` for the frame-RPC state), rendered under the same header.
-const DEMO_LABEL = { three: 'Local portal', iframe: 'iframe portal', worker: 'Worker portal', netgl: 'NetGL portal', 'netgl-celestiary': 'NetGL + celestiary', 'netgl-cesium': 'NetGL + Cesium', 'netgl-deck': 'NetGL + deck.gl' }
-const DEMO_PATH = { three: 'three/', iframe: 'iframe/', worker: 'worker/', netgl: 'netgl/', 'netgl-celestiary': 'netgl-celestiary/', 'netgl-cesium': 'netgl-cesium/', 'netgl-deck': 'netgl-deck/' }
+const DEMO_LABEL = { three: 'Local portal', iframe: 'iframe portal', worker: 'Worker portal', netgl: 'NetGL portal', 'netgl-celestiary': 'NetGL + celestiary', 'netgl-cesium': 'NetGL + Cesium', 'netgl-deck': 'NetGL + deck.gl', 'cesium-guest': 'Cesium guest page' }
+const DEMO_PATH = { three: 'three/', iframe: 'iframe/', worker: 'worker/', netgl: 'netgl/', 'netgl-celestiary': 'netgl-celestiary/', 'netgl-cesium': 'netgl-cesium/', 'netgl-deck': 'netgl-deck/', 'cesium-guest': 'cesium-guest/' }
 function changelogSection(v) {
   const lines = changelog.split('\n')
   const isHead = (l) => /^## /.test(l)

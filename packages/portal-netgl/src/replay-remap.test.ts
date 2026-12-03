@@ -6,8 +6,8 @@
 // no headless-gl dependency (which doesn't run in this env's sandbox).
 
 import { describe, expect, it } from 'vitest'
-import type { NetGLCall } from './messages'
-import { makeNetGLReplay } from './replay'
+import type { NetGLCall } from './messages.js'
+import { makeNetGLReplay } from './replay.js'
 
 type CallLog = { name: string; args: unknown[] }
 

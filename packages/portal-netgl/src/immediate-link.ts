@@ -31,10 +31,10 @@
 // checkpoint, but posted at the guest's next call, inside the next
 // `frame()`, so it replays there instead of being cloned into the queue.
 
-import { isNetGLCall, isNetGLFrameEnd, type NetGLCall } from './messages'
-import type { NetGLReadyAckMessage, NetGLReadyMessage } from './guest-context'
-import type { NetGLTransport } from './renderer'
-import { makeNetGLReplay, type NetGLReplay, type NetGLReplayConfig } from './replay'
+import { isNetGLCall, isNetGLFrameEnd, type NetGLCall } from './messages.js'
+import type { NetGLReadyAckMessage, NetGLReadyMessage } from './guest-context.js'
+import type { NetGLTransport } from './renderer.js'
+import { makeNetGLReplay, type NetGLReplay, type NetGLReplayConfig } from './replay.js'
 
 export type NetGLImmediateLinkConfig = {
   /** The host's GL context. */

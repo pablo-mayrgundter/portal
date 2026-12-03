@@ -60,6 +60,7 @@ Live demos (GitHub Pages; WebGL2 required):
 | [NetGL + Cesium, in place](https://pablo-mayrgundter.github.io/portal/netgl-cesium/?mode=earth) | Cesium's globe in place of a three.js Earth: the moon occludes it and is occluded by it |
 | [celestiary](https://celestiary.org/#earth) | a production host: celestiary's Earth, Moon and Mars drawn by Cesium in cross-origin guest pages, late frames corrected to the camera |
 | [NetGL + deck.gl](https://pablo-mayrgundter.github.io/portal/netgl-deck/) | a three.js guest from another origin drawn over a deck.gl globe, in deck's clip space |
+| [Cesium guest page](https://pablo-mayrgundter.github.io/portal/cesium-guest/) | celestiary's hosted Cesium globe page, on another site, as the guest of a three.js host painting on demand, late frames corrected to the camera ([app](./apps/host-cesium-guest/README.md); answers once that page allows this site) |
 | [Docs](https://pablo-mayrgundter.github.io/portal/) | the site's root: Portal and NetGL in one picture, then the RFC responses, one page per RFC, and how NetGL got here |
 
 Every release's demos and docs are kept under `/portal/v/<version>/`, and

@@ -3,6 +3,11 @@
   "compilerOptions": {
     "outDir": "./dist",
     "rootDir": "./src",
+    // NodeNext: tsc refuses a relative import without its file's extension
+    // (TS2835), so dist's imports all end in .js and load in a browser from
+    // a CDN with no bundler (src/dist-imports.test.ts).
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,

@@ -8,10 +8,10 @@ import gl from 'gl'
 import * as THREE from 'three'
 import { JSDOM } from 'jsdom'
 import { _GlobeViewport as GlobeViewport, WebMercatorViewport } from '@deck.gl/core'
-import { makeNetGLGuestContext } from '../guest-context'
-import type { NetGLTransport } from '../renderer'
-import { projectToPixels, sphereToEcef, type NetGLLayerView } from '../layer-view'
-import { makeNetGLThreeOverlayGuest } from './three-overlay'
+import { makeNetGLGuestContext } from '../guest-context.js'
+import type { NetGLTransport } from '../renderer.js'
+import { projectToPixels, sphereToEcef, type NetGLLayerView } from '../layer-view.js'
+import { makeNetGLThreeOverlayGuest } from './three-overlay.js'
 import {
   attachNetGLDeckLayer,
   globeFrameOfViewport,
@@ -20,7 +20,7 @@ import {
   type DeckViewportLike,
   type GlobeLayerViewOptions,
   type LumaDeviceLike
-} from './luma'
+} from './luma.js'
 
 const W = 64
 const H = 48

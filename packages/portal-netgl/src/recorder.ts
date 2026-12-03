@@ -11,9 +11,9 @@
 // datachannel, etc.). The recorder doesn't know which transport carries the
 // stream; it just produces structured-clone-safe `NetGLCall`s.
 
-import type { NetGLCall, NetGLEncodedValue } from './messages'
-import { captureCheckpoint, makeBindingTracker, makeScalarStateTracker } from './checkpoint'
-import type { NetGLPackSink } from './packed'
+import type { NetGLCall, NetGLEncodedValue } from './messages.js'
+import { captureCheckpoint, makeBindingTracker, makeScalarStateTracker } from './checkpoint.js'
+import type { NetGLPackSink } from './packed.js'
 
 // Pure state queries — three calls these, the shadow answers, no wire
 // traffic. The receiver doesn't need to know what three asked.

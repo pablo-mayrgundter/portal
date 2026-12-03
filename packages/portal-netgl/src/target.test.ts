@@ -11,9 +11,9 @@
 
 import { describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
-import type { PortalAnchor } from './portal-types'
-import type { NetGLTransport } from './renderer'
-import { makeNetGLPortalTarget } from './target'
+import type { PortalAnchor } from './portal-types.js'
+import type { NetGLTransport } from './renderer.js'
+import { makeNetGLPortalTarget } from './target.js'
 
 const ANCHOR: PortalAnchor = {
   position: [0, 0, 0],

@@ -10,7 +10,7 @@
 
 import { describe, it, expect, beforeAll } from 'vitest'
 import gl from 'gl'
-import { makeNetGLProxy } from './proxy'
+import { makeNetGLProxy } from './proxy.js'
 
 const W = 64
 const H = 64

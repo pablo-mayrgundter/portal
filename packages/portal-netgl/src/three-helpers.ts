@@ -5,7 +5,7 @@
 // gets published, these become re-exports.
 
 import * as THREE from 'three'
-import type { PortalAnchor, Vec3 } from './portal-types'
+import type { PortalAnchor, Vec3 } from './portal-types.js'
 
 /** Stencil-buffer value the host's portal mask paints inside the door rect. */
 export const PORTAL_STENCIL_REF = 1

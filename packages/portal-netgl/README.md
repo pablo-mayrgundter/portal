@@ -43,6 +43,26 @@ import { attachNetGLDeckLayer, iframeTransport } from '@pablo-mayrgundter/portal
 The main entry imports three at runtime, so a bundler fails on it when
 three isn't installed.
 
+**No bundler** (0.7.2): dist is native ES modules whose relative imports
+name their files, so a page can import it from a CDN. The `core` entry
+imports nothing else; the main entry imports `three`, which the page's
+import map provides:
+
+```html
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+      "@pablo-mayrgundter/portal-netgl": "https://cdn.jsdelivr.net/npm/@pablo-mayrgundter/portal-netgl@0.7.2/dist/index.js",
+      "@pablo-mayrgundter/portal-netgl/core": "https://cdn.jsdelivr.net/npm/@pablo-mayrgundter/portal-netgl@0.7.2/dist/core.js"
+    }
+  }
+</script>
+```
+
+Before 0.7.2 dist's imports had no extensions (`from './core'`), which a
+browser can't resolve: bundle those versions.
+
 ## `makeNetGLPortalGuest` — embedded-app integration
 
 ```js

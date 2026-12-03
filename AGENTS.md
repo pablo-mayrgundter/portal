@@ -25,7 +25,7 @@ were tried and dropped.
 | What the RFCs ask, read together: the maintainers' responses, the tracks of work and the versions each claims | [docs/rfcs/responses/](./docs/rfcs/responses/README.md) |
 | Original NetGL design and spikes | [docs/netgl-renderer.md](./docs/netgl-renderer.md) |
 | Frame-RPC portals (`host-three`, iframe, Worker, headless; `portal-core`/`-three`/`-iframe`/`-worker`) | [docs/frame-rpc-portals.md](./docs/frame-rpc-portals.md) |
-| Demo apps | [host-netgl-cesium](./apps/host-netgl-cesium/README.md), [host-netgl-celestiary](./apps/host-netgl-celestiary/README.md), [host-iframe-demo](./apps/host-iframe-demo/README.md) |
+| Demo apps | [host-netgl-cesium](./apps/host-netgl-cesium/README.md), [host-netgl-celestiary](./apps/host-netgl-celestiary/README.md), [host-iframe-demo](./apps/host-iframe-demo/README.md), [host-netgl-deck](./apps/host-netgl-deck/README.md), [host-cesium-guest](./apps/host-cesium-guest/README.md) (celestiary's hosted Cesium page) |
 | Snapshot and share proxies (Fly.io) | [docs/deploying-proxies.md](./docs/deploying-proxies.md) |
 | Publishing portal-netgl to npm | [package README, Publishing](./packages/portal-netgl/README.md#publishing-maintainers) |
 | celestiary's Cesium layers (the production host; separate repo) | [celestiary/web CESIUM.md](https://github.com/celestiary/web/blob/main/CESIUM.md) |
@@ -49,6 +49,13 @@ were tried and dropped.
   the default X display", one GL test failing): rerun. On a GitHub runner
   the first context in a test file takes about 6 s, hence `testTimeout`
   in `vitest.config.ts`; a GL test that times out there at 5 s is that.
+- **portal-netgl's relative imports end in `.js`** (`from './core.js'`),
+  in tests too: its dist loads in a browser from a CDN with no bundler
+  (0.7.2). `tsconfig.build.json` resolves with `NodeNext`, so `npm run
+  build` refuses an import without one (TS2835), and
+  `src/dist-imports.test.ts` walks the built module graph from each
+  `exports` entry. To try it in a browser, serve the package at a CDN-like
+  path and import each entry with an import map holding only `three`.
 - **Browser checks: headless Chromium on SwiftShader.** Launch Playwright
   with `--use-angle=swiftshader --enable-unsafe-swiftshader`; in cloud
   sessions Chromium is preinstalled (`PLAYWRIGHT_BROWSERS_PATH`), so

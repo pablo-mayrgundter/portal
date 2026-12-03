@@ -3,8 +3,8 @@
 // stand-in that answers getParameter for the unpack state.
 
 import { describe, it, expect } from 'vitest'
-import { DEFAULT_UNPACK, makeNetGLRecorderSession, trimSource, unpackExtent } from './recorder'
-import type { NetGLCall } from './messages'
+import { DEFAULT_UNPACK, makeNetGLRecorderSession, trimSource, unpackExtent } from './recorder.js'
+import type { NetGLCall } from './messages.js'
 
 const GL = {
   ARRAY_BUFFER: 0x8892,
