@@ -7,7 +7,7 @@
 //   ?mode=canvas   (default) drain the guest's frame straight into the
 //                  canvas between three's renders
 //   ?mode=pass     draw it as a pass of three's EffectComposer (cesiumGuestPass.ts)
-//   ?guest=<url>   the guest page (default: the hosted v8 page)
+//   ?guest=<url>   the guest page (default: the hosted v9 page)
 //   ?data=<url>    celestiary's data base, for the Blue Marble (default celestiary.org)
 //   ?time=<ISO>    pin the clock, for the Sun and the month (default: now)
 //   ?body=earth    the guest's body
