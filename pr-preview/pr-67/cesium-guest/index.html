@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portal - Cesium guest page</title>
+    <style>
+      html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+      #globe { position: absolute; inset: 0; }
+      #globe canvas { display: block; }
+      .label {
+        position: fixed; bottom: 12px; left: 12px; max-width: 380px; z-index: 10;
+        color: #d8e7ff; font: 12px/1.4 Inter, system-ui, sans-serif;
+        background: rgba(4, 9, 18, 0.75); border: 1px solid rgba(216, 231, 255, 0.2);
+        border-radius: 8px; padding: 8px 10px;
+      }
+      .label p { margin: 6px 0 0; }
+      .label a { color: #9fc4ff; }
+      #status { margin-top: 6px; color: #9fb6d8; white-space: pre-wrap; font: 11px/1.35 ui-monospace, monospace; }
+      #credits {
+        position: fixed; right: 8px; bottom: 6px; max-width: 45%; z-index: 10; text-align: right;
+        color: #ccc; font: 11px/1.4 Inter, system-ui, sans-serif; opacity: 0.85;
+      }
+      #credits > * { margin-left: 8px; }
+      #credits a { color: #ccc; }
+      #credits img { height: 16px; vertical-align: middle; }
+    </style>
+    <script type="module" crossorigin src="/portal/pr-preview/pr-67/cesium-guest/assets/index-DpEYRADy.js"></script>
+  </head>
+  <body>
+    <div id="globe"></div>
+    <div class="label">
+      <strong>Cesium guest page</strong>
+      <p>Earth is <a href="https://github.com/celestiary/web/blob/main/design/CesiumGuestAPI.md" target="_blank"
+        rel="noopener">celestiary's hosted Cesium page</a>, in a hidden iframe on another origin: it draws one frame
+        per view this three.js host sends, and its WebGL2 calls replay into this page's context. The stars and the
+        knot are three's. Painted on demand; drag to orbit, and frames that come late are corrected to the
+        camera. <code>?mode=pass</code> draws it as an EffectComposer pass.</p>
+      <div id="status">starting…</div>
+    </div>
+    <div id="credits"></div>
+  </body>
+</html>
