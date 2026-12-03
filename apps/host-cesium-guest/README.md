@@ -2,7 +2,7 @@
 
 A three.js host for **celestiary's hosted Cesium guest page**: Earth is one
 Cesium globe on a site of its own
-(`https://pablo-mayrgundter.github.io/cesium-portal/v8/cesium-guest.html`),
+(`https://pablo-mayrgundter.github.io/cesium-portal/v9/cesium-guest.html`),
 in a hidden cross-origin iframe; this page sends it a view per frame it
 wants, and portal-netgl's receiver replays the WebGL2 calls Cesium made for
 that view into this page's context. Stars behind and a torus knot in front
@@ -26,7 +26,7 @@ has it, it never says `netgl:ready`, and the demo says so after 45 s.
 |---|---|
 | `?mode=canvas` | (default) drain the guest's frame straight into the canvas, between three's renders |
 | `?mode=pass` | draw it as a pass of three's `EffectComposer`, sRGB-decoded into the chain's linear buffer |
-| `?guest=<url>` | the guest page (default: the hosted `v8/` page, protocol 8) |
+| `?guest=<url>` | the guest page (default: the hosted `v9/` page, protocol 9) |
 | `?data=<url>` | celestiary's data base, where the Blue Marble comes from (default `https://celestiary.org/`; must be on the guest's allow-list) |
 | `?time=<ISO date>` | pin the clock, for the Sun's direction and the month's imagery (default: now) |
 | `?body=earth` | the guest's body (the Moon and Mars need ion and come log-encoded) |
@@ -59,3 +59,13 @@ celestiary's `yarn cesium-guest-example` does): build celestiary
 (`CESIUM_ION_TOKEN= yarn build` in its checkout), serve its `docs/` with
 CORS on one port, build this app and serve its `dist/` on another, and open
 `http://127.0.0.1:<app>/?guest=http://localhost:<guest>/cesium-guest.html&data=http://localhost:<guest>/`.
+
+## Pinning a version, and the allow-list
+
+A `v<N>/` copy is frozen once celestiary's main moves past protocol N, and so
+is the list of hosts built into it. A host added to the allow-list later is
+let in only by the copies built after that: this demo first pinned `v8/`,
+frozen before this site joined the list (celestiary/web#413), and the guest
+never answered it. Pin the newest copy that has your origin, and move up when
+you need a host or a fix the newer copy has.
+
