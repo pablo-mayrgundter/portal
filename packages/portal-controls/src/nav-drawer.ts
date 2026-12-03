@@ -15,7 +15,7 @@
 // listed in <site>/v/versions.json by the Pages workflow; the pulldown
 // moves to the same demo in the chosen snapshot, or back to latest.
 
-export type NavDemoKey = 'three' | 'iframe' | 'worker' | 'netgl' | 'netgl-celestiary' | 'netgl-cesium' | 'netgl-deck'
+export type NavDemoKey = 'three' | 'iframe' | 'worker' | 'netgl' | 'netgl-celestiary' | 'netgl-cesium' | 'netgl-deck' | 'cesium-guest'
 
 type DemoEntry = {
   key: NavDemoKey
@@ -58,6 +58,11 @@ const DEMOS: readonly DemoEntry[] = [
     key: 'netgl-deck',
     label: 'NetGL + deck.gl',
     description: "A cross-origin three.js guest drawn over a deck.gl globe, in deck's clip space, occluded by the Earth."
+  },
+  {
+    key: 'cesium-guest',
+    label: 'Cesium guest page',
+    description: "celestiary's hosted Cesium globe page as a guest of a three.js host painting on demand; late frames corrected to the camera."
   }
 ] as const
 

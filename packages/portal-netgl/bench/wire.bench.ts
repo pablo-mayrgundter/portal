@@ -19,10 +19,10 @@
 import { bench, describe } from 'vitest'
 import { serialize } from 'node:v8'
 import { MessageChannel as NodeMessageChannel } from 'node:worker_threads'
-import { makeNetGLGuestContext, type NetGLGuestContext } from '../src/guest-context'
-import { makeNetGLHostReceiver, type NetGLHostReceiver } from '../src/host-receiver'
-import type { NetGLTransport } from '../src/renderer'
-import { cesiumLikeFrameCalls, drawCesiumLikeFrame, setUpCesiumLikeScene, type CesiumLikeScene } from './cesium-like-frame'
+import { makeNetGLGuestContext, type NetGLGuestContext } from '../src/guest-context.js'
+import { makeNetGLHostReceiver, type NetGLHostReceiver } from '../src/host-receiver.js'
+import type { NetGLTransport } from '../src/renderer.js'
+import { cesiumLikeFrameCalls, drawCesiumLikeFrame, setUpCesiumLikeScene, type CesiumLikeScene } from './cesium-like-frame.js'
 
 const FRAMES = 200
 const WARMUP = 50

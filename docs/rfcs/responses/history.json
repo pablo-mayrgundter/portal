@@ -443,6 +443,25 @@
       ],
       "docs": true,
       "prs": []
+    },
+    {
+      "version": "0.7.2",
+      "ref": "HEAD",
+      "date": "2026-12-03",
+      "label": "Loads from a CDN",
+      "summary": "dist's relative imports name their files, so the package loads in a browser from jsDelivr or unpkg with no bundler. A demo host for celestiary's hosted Cesium guest page: Earth from another site, painted on demand, late frames corrected to the camera.",
+      "demos": [
+        "three",
+        "iframe",
+        "worker",
+        "netgl",
+        "netgl-celestiary",
+        "netgl-cesium",
+        "netgl-deck",
+        "cesium-guest"
+      ],
+      "docs": true,
+      "prs": []
     }
   ]
 }

@@ -5,9 +5,9 @@
 
 import { describe, it, expect } from 'vitest'
 import { _GlobeViewport as GlobeViewport } from '@deck.gl/core'
-import type { NetGLTransport } from '../renderer'
-import { postLayerInvalidate, type NetGLLayerViewMessage } from '../layer-view'
-import { attachNetGLDeckLayer, type DeckLike, type DeckViewportLike, type LumaDeviceLike } from './luma'
+import type { NetGLTransport } from '../renderer.js'
+import { postLayerInvalidate, type NetGLLayerViewMessage } from '../layer-view.js'
+import { attachNetGLDeckLayer, type DeckLike, type DeckViewportLike, type LumaDeviceLike } from './luma.js'
 
 const W = 64
 const H = 48

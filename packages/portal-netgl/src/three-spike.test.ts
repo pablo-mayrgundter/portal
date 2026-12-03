@@ -13,7 +13,7 @@ import gl from 'gl'
 import * as THREE from 'three'
 import { JSDOM } from 'jsdom'
 import url from 'node:url'
-import { makeNetGLProxy } from './proxy'
+import { makeNetGLProxy } from './proxy.js'
 
 const W = 64
 const H = 64

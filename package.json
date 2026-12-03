@@ -14,6 +14,7 @@
     "dev:netgl-celestiary": "npm run dev -w @portal/host-netgl-celestiary",
     "dev:netgl-cesium": "npm run dev -w @portal/host-netgl-cesium",
     "dev:netgl-deck": "npm run dev -w @portal/host-netgl-deck",
+    "dev:cesium-guest": "npm run dev -w @portal/host-cesium-guest",
     "setup:celestiary": "npm run setup-celestiary -w @portal/host-netgl-celestiary",
     "dev:worker": "npm run dev -w @portal/host-worker-demo",
     "dev:proxy": "npm run dev -w @portal/snapshot-proxy",

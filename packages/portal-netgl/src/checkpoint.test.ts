@@ -15,9 +15,9 @@ import gl from 'gl'
 import * as THREE from 'three'
 import { JSDOM } from 'jsdom'
 import url from 'node:url'
-import type { NetGLCall } from './messages'
-import { makeNetGLRecorderSession } from './recorder'
-import { makeNetGLReplay } from './replay'
+import type { NetGLCall } from './messages.js'
+import { makeNetGLRecorderSession } from './recorder.js'
+import { makeNetGLReplay } from './replay.js'
 
 const W = 64
 const H = 64

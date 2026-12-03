@@ -22,7 +22,7 @@ import { describe, it, expect, beforeAll } from 'vitest'
 import gl from 'gl'
 import { JSDOM } from 'jsdom'
 import url from 'node:url'
-import { createNetGLRenderer, type NetGLTransport } from './renderer'
+import { createNetGLRenderer, type NetGLTransport } from './renderer.js'
 
 const initDom = (): void => {
   // Give jsdom a real URL — the default 'about:blank' is an opaque origin,

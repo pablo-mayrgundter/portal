@@ -3,12 +3,12 @@
 // ones; gate WebGL2-dependent assertions on env capability.
 
 import { describe, expect, it, vi } from 'vitest'
-import type { PortalAnchor } from './portal-types'
+import type { PortalAnchor } from './portal-types.js'
 import {
   makeNetGLPortalGuest,
   type NetGLSetPoseMessage
-} from './guest'
-import type { WindowTransport } from './window-transport'
+} from './guest.js'
+import type { WindowTransport } from './window-transport.js'
 
 const ANCHOR: PortalAnchor = {
   position: [0, 0, 0],

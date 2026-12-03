@@ -10,11 +10,11 @@ import gl from 'gl'
 import * as THREE from 'three'
 import { JSDOM } from 'jsdom'
 import url from 'node:url'
-import { makeNetGLRecorderSession } from './recorder'
-import { makeNetGLGuestContext } from './guest-context'
-import { makeNetGLImmediateLink } from './immediate-link'
-import { makeNetGLCesiumGuest } from './frameworks/cesium'
-import type { NetGLCall } from './messages'
+import { makeNetGLRecorderSession } from './recorder.js'
+import { makeNetGLGuestContext } from './guest-context.js'
+import { makeNetGLImmediateLink } from './immediate-link.js'
+import { makeNetGLCesiumGuest } from './frameworks/cesium.js'
+import type { NetGLCall } from './messages.js'
 
 const DRAWS = ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements',
   'clear', 'clearBufferfv', 'clearBufferiv', 'clearBufferuiv', 'clearBufferfi', 'blitFramebuffer']

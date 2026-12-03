@@ -6,10 +6,10 @@
 import { describe, it, expect } from 'vitest'
 import gl from 'gl'
 import { _GlobeViewport as GlobeViewport } from '@deck.gl/core'
-import { globeLayerView, type DeckViewportLike } from './frameworks/luma'
-import { mat4Multiply, mat4TransformVec4, projectToPixels, sphereToEcef, type NetGLLayerView } from './layer-view'
-import type { NetGLCall } from './messages'
-import { makeNetGLReplay } from './replay'
+import { globeLayerView, type DeckViewportLike } from './frameworks/luma.js'
+import { mat4Multiply, mat4TransformVec4, projectToPixels, sphereToEcef, type NetGLLayerView } from './layer-view.js'
+import type { NetGLCall } from './messages.js'
+import { makeNetGLReplay } from './replay.js'
 import {
   NETGL_PIXEL_SCALE_UNIFORM,
   NETGL_REPROJECT_UNIFORM,
@@ -21,7 +21,7 @@ import {
   reprojectVertexShader,
   reprojection,
   writesPointSize
-} from './reproject'
+} from './reproject.js'
 
 const VS_100 = `precision mediump float;
 attribute vec3 position;

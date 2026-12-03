@@ -3,7 +3,7 @@
 // Cesium's scene.
 
 import { describe, it, expect } from 'vitest'
-import { cesiumFrameEnd, type CesiumSceneLike } from './cesium'
+import { cesiumFrameEnd, type CesiumSceneLike } from './cesium.js'
 
 const projectionOf = (near: number, far: number): number[] => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, (2 * far * near) / (near - far), 0]
 

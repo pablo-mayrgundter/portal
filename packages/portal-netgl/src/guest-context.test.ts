@@ -2,8 +2,8 @@
 // listening yet.
 
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { makeNetGLGuestContext } from './guest-context'
-import type { NetGLTransport } from './renderer'
+import { makeNetGLGuestContext } from './guest-context.js'
+import type { NetGLTransport } from './renderer.js'
 
 const makeTransport = (): { transport: NetGLTransport; posted: unknown[]; deliver: (msg: unknown) => void } => {
   const posted: unknown[] = []

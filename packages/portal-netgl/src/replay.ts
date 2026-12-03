@@ -4,7 +4,7 @@
 // previously-created resource resolve to the right WebGLBuffer / Texture /
 // etc. on this side of the wire.
 
-import type { NetGLCall, NetGLEncodedValue } from './messages'
+import type { NetGLCall, NetGLEncodedValue } from './messages.js'
 import {
   NETGL_PIXEL_SCALE_UNIFORM,
   NETGL_REPROJECT_UNIFORM,
@@ -13,8 +13,8 @@ import {
   declaresScales,
   reprojectVertexShader,
   writesPointSize
-} from './reproject'
-import { makeScreenPolicyState, type NetGLScreenPolicy } from './screen-policy'
+} from './reproject.js'
+import { makeScreenPolicyState, type NetGLScreenPolicy } from './screen-policy.js'
 
 type TypedArrayCtor = new (
   buffer: ArrayBuffer,

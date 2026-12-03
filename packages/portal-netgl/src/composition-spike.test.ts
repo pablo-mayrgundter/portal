@@ -34,7 +34,7 @@ import * as THREE from 'three'
 import { JSDOM } from 'jsdom'
 import url from 'node:url'
 import { createLoopbackPair } from '@portal/portal-iframe'
-import { createNetGLRenderer, attachNetGLReceiver, type NetGLTransport } from './renderer'
+import { createNetGLRenderer, attachNetGLReceiver, type NetGLTransport } from './renderer.js'
 
 const W = 64
 const H = 64

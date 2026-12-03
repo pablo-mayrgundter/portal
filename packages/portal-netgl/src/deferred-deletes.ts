@@ -34,7 +34,7 @@
 // sends checkpoints rebinds its state at the head of each frame, where
 // the tracker sees it again.
 
-import type { NetGLCall, NetGLEncodedValue } from './messages'
+import type { NetGLCall, NetGLEncodedValue } from './messages.js'
 
 const GL_FRAMEBUFFER = 0x8D40
 const GL_READ_FRAMEBUFFER = 0x8CA8

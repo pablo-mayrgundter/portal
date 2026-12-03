@@ -27,9 +27,9 @@
 // same wiring works across postMessage as well.
 
 import * as THREE from 'three'
-import type { NetGLCall } from './messages'
-import { makeNetGLRecorder } from './recorder'
-import { makeNetGLReplay } from './replay'
+import type { NetGLCall } from './messages.js'
+import { makeNetGLRecorder } from './recorder.js'
+import { makeNetGLReplay } from './replay.js'
 
 // Minimal transport shape we need. Matches the portal-iframe PortalTransport
 // surface without depending on it (so portal-netgl stays standalone).

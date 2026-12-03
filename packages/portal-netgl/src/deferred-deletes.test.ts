@@ -5,8 +5,8 @@
 
 import { describe, it, expect } from 'vitest'
 import gl from 'gl'
-import { makeNetGLHostReceiver } from './host-receiver'
-import type { NetGLTransport } from './renderer'
+import { makeNetGLHostReceiver } from './host-receiver.js'
+import type { NetGLTransport } from './renderer.js'
 
 const W = 4
 const H = 4

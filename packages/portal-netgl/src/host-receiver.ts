@@ -65,12 +65,12 @@ import {
   type NetGLFrameEnd,
   type NetGLPortOpenMessage,
   type NetGLStreamItem
-} from './messages'
-import type { NetGLReadyAckMessage, NetGLReadyMessage } from './guest-context'
-import type { NetGLTransport } from './renderer'
-import { makeDeleteDeferral } from './deferred-deletes'
-import { isNetGLPackedBatch, makeNetGLUnpacker } from './packed'
-import { makeNetGLReplay, type NetGLReplay, type NetGLReplayConfig, type NetGLViewportRemap } from './replay'
+} from './messages.js'
+import type { NetGLReadyAckMessage, NetGLReadyMessage } from './guest-context.js'
+import type { NetGLTransport } from './renderer.js'
+import { makeDeleteDeferral } from './deferred-deletes.js'
+import { isNetGLPackedBatch, makeNetGLUnpacker } from './packed.js'
+import { makeNetGLReplay, type NetGLReplay, type NetGLReplayConfig, type NetGLViewportRemap } from './replay.js'
 
 // Skipped when re-running a stale frame: the data is already resident.
 const UPLOADS = new Set<string>([

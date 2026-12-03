@@ -2,8 +2,8 @@
 // GL context and an in-memory transport.
 
 import { describe, it, expect } from 'vitest'
-import { makeNetGLHostReceiver } from './host-receiver'
-import type { NetGLTransport } from './renderer'
+import { makeNetGLHostReceiver } from './host-receiver.js'
+import type { NetGLTransport } from './renderer.js'
 
 const makeTransport = (): { transport: NetGLTransport; deliver: (msg: unknown) => void } => {
   const listeners = new Set<(msg: unknown) => void>()

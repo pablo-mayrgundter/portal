@@ -29,11 +29,11 @@
 // The caller's existing render loop runs unchanged.
 
 import type * as THREE from 'three'
-import type { NetGLCall, NetGLFrameEnd } from './messages'
-import type { ColorRGB, Mat4, PortalAnchor, PortalPose, Viewport } from './portal-types'
-import { makeNetGLRecorder } from './recorder'
-import { applyPortalStencilTest } from './three-helpers'
-import { windowTransport, type WindowTransport } from './window-transport'
+import type { NetGLCall, NetGLFrameEnd } from './messages.js'
+import type { ColorRGB, Mat4, PortalAnchor, PortalPose, Viewport } from './portal-types.js'
+import { makeNetGLRecorder } from './recorder.js'
+import { applyPortalStencilTest } from './three-helpers.js'
+import { windowTransport, type WindowTransport } from './window-transport.js'
 
 /** Inbound message: host asks the guest to update its camera pose. */
 export type NetGLSetPoseMessage = {

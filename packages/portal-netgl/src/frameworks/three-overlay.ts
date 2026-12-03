@@ -24,9 +24,9 @@
 // and camera, so there is one copy of three.
 
 import type * as THREE from 'three'
-import { makeNetGLGuestContext, type NetGLGuestContext } from '../guest-context'
-import { isNetGLLayerViewMessage, mat4InvertRigid, postLayerInvalidate, type NetGLLayerView } from '../layer-view'
-import type { NetGLTransport } from '../renderer'
+import { makeNetGLGuestContext, type NetGLGuestContext } from '../guest-context.js'
+import { isNetGLLayerViewMessage, mat4InvertRigid, postLayerInvalidate, type NetGLLayerView } from '../layer-view.js'
+import type { NetGLTransport } from '../renderer.js'
 
 export type NetGLThreeOverlayGuestConfig = {
   /** Your three's `WebGLRenderer` constructor. */

@@ -28,10 +28,10 @@
 // members it touches, so it works with whatever Cesium version the app
 // bundles.
 
-import { makeNetGLGuestContext, type NetGLEndFrameOptions, type NetGLGuestContext } from '../guest-context'
-import type { ColorRGB, PortalAnchor } from '../portal-types'
-import type { NetGLTransport } from '../renderer'
-import { windowTransport } from '../window-transport'
+import { makeNetGLGuestContext, type NetGLEndFrameOptions, type NetGLGuestContext } from '../guest-context.js'
+import type { ColorRGB, PortalAnchor } from '../portal-types.js'
+import type { NetGLTransport } from '../renderer.js'
+import { windowTransport } from '../window-transport.js'
 
 /** A Cesium `Framebuffer`: the WebGL framebuffer it wraps. */
 type CesiumFramebufferLike = { _framebuffer?: object } | undefined

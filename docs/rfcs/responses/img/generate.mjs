@@ -395,7 +395,7 @@ writeFileSync(OUT + 'portal-netgl-inline.svg', overview({ tag: false, links: tru
     '0.6.12': ['', '', '', 'the host reads a guest\'s object', '', ''],
     '0.7.0': ['one packed buffer per frame; strings interned', '', '', '', '', 'wire 3, negotiated'],
   }
-  const DEMO_LABEL = { three: 'Local', iframe: 'iframe', worker: 'Worker', netgl: 'NetGL', 'netgl-celestiary': 'celestiary', 'netgl-cesium': 'Cesium', 'netgl-deck': 'deck.gl' }
+  const DEMO_LABEL = { three: 'Local', iframe: 'iframe', worker: 'Worker', netgl: 'NetGL', 'netgl-celestiary': 'celestiary', 'netgl-cesium': 'Cesium', 'netgl-deck': 'deck.gl', 'cesium-guest': 'Cesium page' }
   const AXIS_COL = [C.guest, C.open, C.host, C.built, C.risk, C.next]
   const rows = history
   const left = 40, labelW = 200, demoW = 140, colW = 140, rowH = 52, top = 150

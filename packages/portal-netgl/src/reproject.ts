@@ -36,7 +36,7 @@
 // `gl_PointSize`, and whatever an opted-in shader sizes in pixels itself.
 // DESIGN.md, "Host reprojection".
 
-import { mat4InvertRigid, mat4Multiply, type NetGLLayerView, type NetGLMat4 } from './layer-view'
+import { mat4InvertRigid, mat4Multiply, type NetGLLayerView, type NetGLMat4 } from './layer-view.js'
 
 /** The uniform the rewritten vertex shaders read: the correction C. */
 export const NETGL_REPROJECT_UNIFORM = 'netgl_reproject'

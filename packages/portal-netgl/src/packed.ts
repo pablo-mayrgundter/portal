@@ -37,7 +37,7 @@
 // the receiving side (frame buffering, re-runs, deferred deletes, replay)
 // is unchanged. DESIGN.md, "Wire protocol", wire 3.
 
-import type { NetGLCall, NetGLEncodedValue, NetGLStreamItem } from './messages'
+import type { NetGLCall, NetGLEncodedValue, NetGLStreamItem } from './messages.js'
 
 /** Wire 3: a frame's stream items packed into one transferred ArrayBuffer. */
 export type NetGLPackedBatch = {

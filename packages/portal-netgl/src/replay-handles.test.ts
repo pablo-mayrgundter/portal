@@ -3,8 +3,8 @@
 // pass). A mock receiver records calls; no real GL.
 
 import { describe, expect, it } from 'vitest'
-import type { NetGLCall } from './messages'
-import { makeNetGLReplay } from './replay'
+import type { NetGLCall } from './messages.js'
+import { makeNetGLReplay } from './replay.js'
 
 const makeMockGl = () => {
   let n = 0
