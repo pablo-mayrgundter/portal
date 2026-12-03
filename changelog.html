@@ -59,7 +59,7 @@ footer { max-width: 1120px; margin: 0 auto; padding: 20px 16px 40px; font-size: 
   <nav class="pages" aria-label="Pages"><a href="./">Summary</a><a href="changelog.html" aria-current="page">Changelog</a><a href="rfcs/index.html">RFCs</a></nav>
   <a class="demos" href="three/" target="_blank" rel="noopener" title="The demos, in a new tab">Demos <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a>
   <div class="right">
-    <span class="version" id="version-wrap"><select id="version-select" data-version="0.7.1" data-here="latest" data-snapshots-root="/portal/" aria-label="Version"><option value="latest" selected>latest · 0.7.1</option></select></span>
+    <span class="version" id="version-wrap"><select id="version-select" data-version="0.7.2" data-here="latest" data-snapshots-root="/portal/" aria-label="Version"><option value="latest" selected>latest · 0.7.2</option></select></span>
     <a href="https://github.com/pablo-mayrgundter/portal">GitHub</a>
   </div>
 </div></header>
@@ -76,6 +76,25 @@ Every version&#39;s demos are kept at
 <code>https://pablo-mayrgundter.github.io/portal/v/&lt;version&gt;/</code>; the ones before
 0.6.8 are reconstructions built from that version&#39;s last commit. The
 package is pre-1.0: pin an exact version.</p>
+<h2 id="072-loads-from-a-cdn-2026-12-03">0.7.2: Loads from a CDN (2026-12-03)</h2>
+<ul>
+<li><strong>Packaging:</strong> dist&#39;s relative imports name their files (<code>from &#39;./core.js&#39;</code>, was <code>from &#39;./core&#39;</code>), so the package loads as native ES
+modules with no bundler: from jsDelivr or unpkg, through an import map
+that maps only <code>three</code> (for the main entry; <code>core</code> imports nothing
+else). A browser resolves a relative specifier as a URL, so before this
+every entry failed to load from a CDN and hosts had to bundle it
+(celestiary&#39;s example host vendored <code>core</code>). The sources write <code>.js</code>, and
+the build resolves with <code>NodeNext</code>, so tsc refuses an import without one;
+<code>src/dist-imports.test.ts</code> builds the package and walks the module graph
+from each <code>exports</code> entry. No API changes.</li>
+<li><strong>Demo:</strong> <a href="https://pablo-mayrgundter.github.io/portal/cesium-guest/">Cesium guest page</a>
+(<code>apps/host-cesium-guest/</code>), a three.js host for celestiary&#39;s hosted
+Cesium page: Earth from another site, painted on demand with one view in
+flight, late frames corrected to the camera, the credits drawn as data,
+in the canvas or as an <code>EffectComposer</code> pass. The portal-site version of
+celestiary&#39;s example host. The deployed demo answers once the hosted
+page&#39;s allow-list has <code>https://pablo-mayrgundter.github.io</code>.</li>
+</ul>
 <h2 id="071-a-views-parts-drain-together-2026-12-02">0.7.1: A view&#39;s parts drain together (2026-12-02)</h2>
 <ul>
 <li><strong>Protocol:</strong> a frame-end can say more parts of its view follow
@@ -436,7 +455,7 @@ proxy and a share proxy for social previews
 </ul>
 
 </main>
-<footer>Built from <a href="https://github.com/pablo-mayrgundter/portal/tree/main/docs/rfcs/responses">docs/rfcs/responses</a> at portal-netgl 0.7.1. Each release keeps a snapshot of these pages and the demos under <code>v/&lt;version&gt;/</code>; the pulldown in the header switches between them.</footer>
+<footer>Built from <a href="https://github.com/pablo-mayrgundter/portal/tree/main/docs/rfcs/responses">docs/rfcs/responses</a> at portal-netgl 0.7.2. Each release keeps a snapshot of these pages and the demos under <code>v/&lt;version&gt;/</code>; the pulldown in the header switches between them.</footer>
 <script>
 (function () {
   var sel = document.getElementById('version-select'); if (!sel) return;
