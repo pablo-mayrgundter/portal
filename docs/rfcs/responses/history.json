@@ -428,7 +428,7 @@
     },
     {
       "version": "0.7.1",
-      "ref": "HEAD",
+      "ref": "9ae1b72",
       "date": "2026-12-02",
       "label": "A view's parts drain together",
       "summary": "A frame-end can say more parts of its view follow (continues), and the receiver holds them until the last arrives, so a drain takes all of a view's parts or none: a host that never waits no longer re-runs a view's second part over a stale first.",
